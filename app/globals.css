@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f3f0e8;
+  --foreground: #16161a;
+  --paper: #f3f0e8;
+  --card: #ffffff;
+  --ink: #16161a;
+  --muted: #5f5c52;
+  --line: #d9d4c5;
+  --line-dark: #16161a;
+  --lime: #c8f04a;
+  --lime-dark: #a8d92e;
+  --brand: #1e4d2b;
+  --brand-soft: #e4efe3;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --amber: #b45309;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display numerals and page titles, MarginGuard standard: a serious serif, not a generic sans. */
+.font-display {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  letter-spacing: -0.01em;
+}
+
+h1, h2 {
+  letter-spacing: -0.02em;
+}
+
+/* DataMatrix-style logo mark: a 5x5 grid, some cells filled */
+.dm-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  width: 26px;
+  height: 26px;
+}
+.dm-grid span {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 1px;
+}
+.dm-grid span.on {
+  background: #ffffff;
 }

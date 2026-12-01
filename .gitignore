@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Allow the example file so judges can see the variable names
 !.env.example
+
+# Next.js agent rules file, re-created by next dev, not for the public repo
+AGENTS.md

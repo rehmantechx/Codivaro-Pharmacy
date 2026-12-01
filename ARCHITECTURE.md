@@ -221,6 +221,41 @@ Every data screen in the app has three states. Loading shows a skeleton and a lo
 - Day 2 live: same Vercel project, with the Neon DATABASE_URL set in the Vercel dashboard, never in the repository.
 - The repository is public, with README.md, ARCHITECTURE.md, setup instructions, demo test credentials, and `.env.example`.
 
+## Day 2 enforcement, in the database, not only in the interface
+
+Day 1 enforces these rules in `lib/store.ts` so judges can test them today.
+Day 2 enforces the same rules again in Postgres, because a frontend check
+alone never protects a live database:
+
+- FEFO: the dispense function finds the earliest-expiring eligible batch
+  for the medicine. If the scanned batch is not that batch, it returns
+  BLOCKED_FEFO, logs the blocked attempt, and names the batch to pull first.
+- Serial spoofing: the function looks up the serial, then checks
+  `serial.batch_no = batch_no AND serial.gtin = gtin`. A mismatch is
+  BLOCKED, nothing is marked Used, no stock moves.
+- Expiry: the function checks the scanned (17) date against
+  `batch.expiry_date`. A reprinted label with a fake future date fails.
+  Expiry is evaluated in Asia/Karachi (UTC+5).
+- Stock: `CHECK (quantity_remaining >= 0)` on batches, and the dispense
+  runs inside `SELECT ... FOR UPDATE` row locks on the serial and batch
+  rows, so two counters cannot dispense the same serial or drive stock
+  below zero.
+- Registration: one transaction inserts the batch and generates its
+  serial codes. A duplicate batch number fails on the unique constraint.
+- Audit: `audit_log` has no UPDATE and no DELETE for any role, enforced
+  by a trigger as well as RLS. `audit_log.actor_id` references the users
+  table, and `dispenses.pharmacist_id` records who dispensed.
+- Exempt batches (manufactured before 9 October 2026) stay legal and
+  dispensable, but they are still hard-blocked when expired or recalled.
+
+## Live health, GET /api/health
+
+Day 1 returns honest demo status: `livePostgres: false`, row counts from
+the seeded demo data, and `rls: not-connected-day1`. Day 2 wires the same
+endpoint to live Neon Postgres: real latency, RLS and immutability trigger
+status, and live row counts, shown on the /architecture page next to the
+API flow. Nothing on Day 1 claims a live backend.
+
 ## Day 2 checklist
 
 1. Create the Neon project, run the table and RLS migrations, and seed the same demo medicines and batches.

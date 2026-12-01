@@ -25,7 +25,7 @@ function ThemeButton({ theme, onToggle }: { theme: "light" | "dark"; onToggle: (
       onClick={onToggle}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={theme === "dark" ? "Light mode" : "Dark mode"}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] transition-colors hover:text-[var(--foreground)]"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] transition-colors hover:text-[var(--foreground)]"
     >
       {theme === "dark" ? (
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
@@ -85,13 +85,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:flex">
       {/* Left sidebar, desktop. MarginGuard standard: brand, nav, store at the bottom. */}
-      <aside className="hidden w-[228px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
+      <aside className="hidden w-[256px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
         <div className="flex items-center justify-between gap-2 px-1">
           <Link href="/" title="Codivaro Pharmacy" className="flex min-w-0 items-center gap-3">
             <LogoMark />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-[16px] font-bold tracking-tight">Codivaro</span>
-              <span className="block truncate text-[11px] text-[var(--muted)]">Pharmacy</span>
+              <span className="block whitespace-nowrap text-[15px] font-bold tracking-tight">Codivaro Pharmacy</span>
+              <span className="block whitespace-nowrap text-[11px] text-[var(--muted)]">Dispensing Workbench</span>
             </span>
           </Link>
           <ThemeButton theme={theme} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />

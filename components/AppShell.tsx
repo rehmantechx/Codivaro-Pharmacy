@@ -76,39 +76,51 @@ export default function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto space-y-3 border-t border-[#d9d4c5] pt-4 text-xs">
+        <div className="mt-auto space-y-4 border-t border-[#d9d4c5] pt-4">
           <div>
-            <p className="font-semibold uppercase tracking-wider text-[#5f5c52]">Pharmacy</p>
-            <p className="mt-0.5 font-semibold">Al-Shifa Medical Store</p>
-            <p className="text-[#5f5c52]">Lahore, Demo Data</p>
+            <p className="text-[13px] font-semibold leading-snug">Al-Shifa Medical Store</p>
+            <p className="mt-0.5 text-xs text-[#5f5c52]">Lahore, Demo data</p>
           </div>
-          <div>
-            <p className="font-semibold uppercase tracking-wider text-[#5f5c52]">Regulation</p>
-            <p className="mt-0.5 font-semibold">DRAP S.R.O. 963(I)/2026</p>
-            <p className="text-[#5f5c52]">PKT (UTC+5)</p>
-            <p className="mt-2">
-              <span className={`inline-block rounded-full px-2.5 py-1 font-semibold ${livePostgres ? "bg-[#e4efe3] text-[#1e4d2b]" : "bg-white text-[#5f5c52]"}`}>
-                {livePostgres ? "Live Postgres" : "Demo Mode"}
-              </span>
+          <div className="space-y-1 text-xs text-[#5f5c52]">
+            <p className="flex items-center gap-2 font-medium text-[#3d3a33]">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 shrink-0 rounded-full ${livePostgres ? "bg-[#1e7d3a]" : "bg-[#c98a1b]"}`}
+              />
+              {livePostgres ? "Live Postgres" : "Demo Mode"}
             </p>
+            <p>DRAP S.R.O. 963(I)/2026, PKT (UTC+5)</p>
           </div>
           {role ? (
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[#1e4d2b] px-2.5 py-1 font-semibold text-white">{roleLabel(role)}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  clearRole();
-                  setRoleState(null);
-                  router.push("/login");
-                }}
-                className="rounded-full border border-[#d9d4c5] bg-white px-2.5 py-1 font-semibold hover:bg-[#f3f0e8]"
-              >
-                Sign out
-              </button>
+            <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#d9d4c5]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1e4d2b] text-xs font-bold text-white">
+                {role === "auditor" ? "MA" : "PH"}
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-[13px] font-semibold">{roleLabel(role)}</span>
+                <span className="block text-[11px] text-[#5f5c52]">
+                  Signed in ·{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearRole();
+                      setRoleState(null);
+                      router.push("/login");
+                    }}
+                    className="font-semibold text-[#3d3a33] underline-offset-2 hover:text-[#16161a] hover:underline"
+                  >
+                    Sign out
+                  </button>
+                </span>
+              </span>
             </div>
           ) : (
-            <p className="text-[#5f5c52]">Not signed in. Use Demo Pharmacist or Demo Auditor.</p>
+            <Link
+              href="/login"
+              className="block rounded-xl bg-[#1e4d2b] px-3 py-2.5 text-center text-[13px] font-semibold text-white hover:bg-[#163d21]"
+            >
+              Sign in
+            </Link>
           )}
         </div>
       </aside>

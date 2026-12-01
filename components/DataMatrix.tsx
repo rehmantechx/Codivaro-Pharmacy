@@ -49,8 +49,9 @@ export default function DataMatrix({ text, label }: { text: string; label: strin
 
   return (
     <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-3 text-center">
-      <div className="inline-block rounded-md bg-white p-2">
+      <div className="relative inline-block overflow-hidden rounded-md bg-white p-2">
         <canvas ref={canvasRef} className="mx-auto block w-[120px] max-w-full" style={{ height: "auto" }} aria-label={`DataMatrix code for ${label}`} />
+        <span aria-hidden="true" className="animate-scan pointer-events-none absolute left-2 right-2 top-[6%] h-0.5 bg-[var(--lime)] opacity-0" />
       </div>
       <p className="mt-2 font-mono text-[10.5px] leading-relaxed break-all text-[var(--foreground)]">
         {lines.map((l) => (

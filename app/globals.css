@@ -114,4 +114,13 @@ h1, h2 {
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-up { animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
   body, aside, main { transition: background-color 0.25s ease, border-color 0.25s ease; }
+  @keyframes scan {
+    0% { top: 6%; opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { top: 94%; opacity: 0; }
+  }
+  .animate-scan { animation: scan 2.8s ease-in-out infinite; }
+  button { transition: transform 120ms ease; }
+  button:active { transform: scale(0.98); }
 }

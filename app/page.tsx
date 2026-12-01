@@ -166,14 +166,14 @@ export default function Home() {
               {buckets.map((b) => (
                 <div key={b.label} className="flex items-center gap-3 text-sm">
                   <span className="w-24 shrink-0 text-xs font-medium text-[var(--muted)]">{b.label}</span>
-                  <span className="h-5 flex-1 rounded-sm bg-[var(--line)]">
-                    <span className="block h-5 rounded-sm" style={{ width: `${(b.count / maxBucket) * 100}%`, background: b.color }} />
+                  <span className="h-4 flex-1 rounded-full bg-[var(--line)]">
+                    <span className="block h-4 rounded-full" style={{ width: `${(b.count / maxBucket) * 100}%`, background: b.color }} />
                   </span>
                   <span className="w-6 text-right font-mono text-xs font-bold">{b.count}</span>
                 </div>
               ))}
             </div>
-            <h3 className="mt-6 text-sm font-bold">Serial events, audit log</h3>
+            <h3 className="mt-6 border-t border-[var(--line)] pt-4 text-sm font-bold">Serial events, audit log</h3>
             <div className="mt-2 flex flex-wrap gap-2 text-xs">
               {eventCounts.map((e) => (
                 <span key={e.action} className="rounded-full border border-[var(--line)] bg-[var(--background)] px-3 py-1 font-semibold">
@@ -195,7 +195,7 @@ export default function Home() {
             </div>
             <div className="mt-4 grid grid-cols-[176px_1fr] items-start gap-4">
               <div className="min-w-0">
-                <DataMatrix text={GS1_DEMO} label="GS1 DataMatrix, pack PAN-2503" />
+                <DataMatrix text={GS1_DEMO} label="GS1 DataMatrix" />
               </div>
               <dl className="grid flex-1 grid-cols-2 content-start gap-2 self-start text-sm">
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-xs font-semibold">89640001234560</dd></div>

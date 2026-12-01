@@ -38,7 +38,7 @@ function FlowBox({ id, eyebrow, name, filter }: { id: string; eyebrow: string; n
   const highlight = filter === "all" ? id === "api" : (CANVAS_FILTERS[filter] || []).includes(id);
   const dim = filter !== "all" && !(CANVAS_FILTERS[filter] || []).includes(id);
   return (
-    <div className={`flex-1 rounded-xl border bg-[var(--card)] p-4 transition-opacity ${highlight ? "border-[var(--brand)] ring-1 ring-[var(--brand)]" : "border-[var(--line)]"} ${dim ? "opacity-40" : ""}`}>
+    <div className={`flex-1 rounded-xl border bg-[var(--card)] p-4 transition-all hover:-translate-y-0.5 ${highlight ? "border-[var(--brand)] ring-1 ring-[var(--brand)]" : "border-[var(--line)]"} ${dim ? "opacity-40" : ""}`}>
       <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--muted)]">{eyebrow}</p>
       <p className="mt-1 font-bold">{name}</p>
     </div>

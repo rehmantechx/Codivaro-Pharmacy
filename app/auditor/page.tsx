@@ -69,10 +69,17 @@ export default function AuditorPage() {
   if (role !== "auditor") {
     return (
       <AppShell>
-        <div className="mx-auto max-w-3xl animate-fade-up">
-          <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-[var(--muted)]">{role ? "Wrong role: This page is for a Medical Auditor only." : "Sign in required. Choose a role to access this workbench."}</p>
-          <Link href="/login" className="mt-4 inline-block rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
+        <div className="animate-fade-up mx-auto flex min-h-[60vh] max-w-md items-center">
+          <div className="w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-8 text-center shadow-sm">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fee2e2] text-[#b91c1c]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg></span>
+            <h1 className="font-display mt-4 text-[26px] font-bold">Blocked</h1>
+            <p className="mt-2 text-sm text-[var(--muted)]">{role ? "Wrong role: This page is for a Medical Auditor only." : "Sign in required. Choose a role to access this workbench."}</p>
+            {role ? <p className="mt-1 text-xs text-[var(--muted)]">You are signed in as Pharmacist.</p> : null}
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Link href="/login" className="rounded-lg bg-[var(--lime)] px-5 py-2.5 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
+              <Link href="/" className="rounded-lg border border-[var(--line)] px-5 py-2.5 text-sm font-semibold">Back to Overview</Link>
+            </div>
+          </div>
         </div>
       </AppShell>
     );

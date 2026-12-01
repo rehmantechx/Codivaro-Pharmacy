@@ -174,6 +174,8 @@ export default function AuditorPage() {
             <label htmlFor="serial-search" className="text-sm font-semibold">Serial event history</label>
             <input
               id="serial-search"
+              type="search"
+              autoComplete="off"
               value={serialQuery}
               onChange={(e) => setSerialQuery(e.target.value)}
               placeholder="Search by serial, for example 9A8B7C6D5E4F, or batch PAN-2601"

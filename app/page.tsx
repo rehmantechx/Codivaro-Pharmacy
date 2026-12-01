@@ -111,6 +111,8 @@ export default function Home() {
     .map(([action, count]) => ({ action, count }))
     .sort((a, b) => b.count - a.count || a.action.localeCompare(b.action));
   const fefoPack = batches.find((b) => b.batchNo === "PAN-2503") || null;
+  const demoSerial = serials.find((s) => s.serial === "D4E5F6A7B8C9");
+  const counterBadge = demoSerial?.status === "Used" ? "DISPENSED" : demoSerial?.status === "Quarantined" ? "QUARANTINED" : "AVAILABLE";
 
   return (
     <AppShell>
@@ -191,14 +193,14 @@ export default function Home() {
                 <h2 className="mt-1 text-lg font-bold">Panadol Extra 500mg</h2>
                 <p className="text-xs text-[var(--muted)]">Batch PAN-2503, Haleon, Exempt, FEFO first</p>
               </div>
-              <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--on-brand-soft)]">DISPENSED</span>
+              <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--on-brand-soft)]">{counterBadge}</span>
             </div>
             <div className="mt-4 grid grid-cols-[176px_1fr] items-start gap-4">
               <div className="min-w-0">
                 <DataMatrix text={GS1_DEMO} label="GS1 DataMatrix" />
               </div>
               <dl className="grid flex-1 grid-cols-2 content-start gap-2 self-start text-sm">
-                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-xs font-semibold">89640001234560</dd></div>
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-[11px] font-semibold tabular-nums">89640001234560</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiry (17)</dt><dd className="text-xs font-semibold">{fefoPack ? formatDate(new Date(fefoPack.expiryDate)) : "31 Dec 2026"}</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batch (10)</dt><dd className="font-mono text-xs font-semibold">PAN-2503</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serial (21)</dt><dd className="font-mono text-xs font-semibold">D4E5F6A7B8C9</dd></div>

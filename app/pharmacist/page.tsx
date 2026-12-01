@@ -66,13 +66,14 @@ export default function PharmacistPage() {
     }
   }
 
-  async function showFefo() {
-    const res = await api.fefo(fefoMedicine);
-    if (res.ok) {
-      setFefo(res.data);
-      setStation(2);
-    }
-  }
+  // The FEFO suggestion loads itself on open and whenever the medicine
+  // changes, so the card never sits empty waiting for a button press.
+  useEffect(() => {
+    if (role !== "pharmacist" || !state) return;
+    api.fefo(fefoMedicine).then((res) => {
+      if (res.ok) setFefo(res.data);
+    });
+  }, [fefoMedicine, role, state]);
 
   async function register() {
     setRegMsg(null);
@@ -248,12 +249,11 @@ export default function PharmacistPage() {
               <select value={fefoMedicine} onChange={(e) => setFefoMedicine(e.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm">
                 {MEDICINES.map((m) => <option key={m.id} value={m.id}>{m.name}, {m.strength}</option>)}
               </select>
-              <button type="button" onClick={showFefo} className="rounded-lg bg-[var(--panel)] px-4 py-2 text-sm font-semibold text-white">Show FEFO batch</button>
             </div>
             {fefo ? (
               <p className="mt-4 rounded-lg bg-[var(--brand-soft)] border border-[var(--success-border)] p-3 text-sm">Dispense from <strong>{fefo.batchNo}</strong> first, expiry {formatDate(new Date(fefo.expiryDate))}, {fefo.remaining} packs left.</p>
             ) : (
-              <p className="mt-4 text-sm text-[var(--muted)]">No FEFO suggestion shown yet. Select a medicine and press the button.</p>
+              <p className="mt-4 text-sm text-[var(--muted)]">No eligible batch for this medicine right now.</p>
             )}
           </div>
           <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">

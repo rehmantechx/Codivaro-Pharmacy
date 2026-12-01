@@ -86,7 +86,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:flex">
       {/* Left sidebar, desktop. MarginGuard standard: brand, nav, store at the bottom. */}
       <aside className="hidden w-[256px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-3 px-1">
+          <ThemeButton theme={theme} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
           <Link href="/" title="Codivaro Pharmacy" className="flex min-w-0 items-center gap-3">
             <LogoMark />
             <span className="min-w-0 leading-tight">
@@ -94,7 +95,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <span className="block whitespace-nowrap text-[11px] text-[var(--muted)]">Dispensing Workbench</span>
             </span>
           </Link>
-          <ThemeButton theme={theme} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
         </div>
         <nav className="mt-6 space-y-1 text-sm font-medium">
           {NAV.map((item) => {

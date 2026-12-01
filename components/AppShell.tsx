@@ -21,7 +21,7 @@ function LogoMark() {
 const NAV = [
   { href: "/", label: "Overview", icon: "▦" },
   { href: "/pharmacist", label: "Counter", icon: "▤" },
-  { href: "/auditor", label: "Auditor", icon: "◐" },
+  { href: "/auditor", label: "Auditor", icon: "✚" },
   { href: "/architecture", label: "Architecture", icon: "⌘" },
   { href: "/login", label: "Sign in", icon: "→" },
 ];
@@ -30,10 +30,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRoleState] = useState<Role | null>(null);
+  const [livePostgres, setLivePostgres] = useState<boolean | null>(null);
 
   useEffect(() => {
     setRoleState(getRole());
   }, [pathname]);
+
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((j) => setLivePostgres(!!j.livePostgres))
+      .catch(() => setLivePostgres(null));
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#f3f0e8] text-[#16161a] lg:flex">
@@ -75,9 +83,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <p className="text-[#5f5c52]">Lahore, Demo Data</p>
           </div>
           <div>
-            <p className="font-semibold uppercase tracking-wider text-[#5f5c52]">Day</p>
-            <p className="mt-0.5 font-semibold">Day 1, 1 Dec 2026</p>
-            <p className="text-[#5f5c52]">Turn-in 2:00 PM</p>
+            <p className="font-semibold uppercase tracking-wider text-[#5f5c52]">Regulation</p>
+            <p className="mt-0.5 font-semibold">DRAP S.R.O. 963(I)/2026</p>
+            <p className="text-[#5f5c52]">PKT (UTC+5)</p>
+            <p className="mt-2">
+              <span className={`inline-block rounded-full px-2.5 py-1 font-semibold ${livePostgres ? "bg-[#e4efe3] text-[#1e4d2b]" : "bg-white text-[#5f5c52]"}`}>
+                {livePostgres ? "Live Postgres" : "Demo Mode"}
+              </span>
+            </p>
           </div>
           {role ? (
             <div className="flex items-center gap-2">

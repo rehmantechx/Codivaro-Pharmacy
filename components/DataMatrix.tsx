@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 
 // DataMatrix rendering uses bwip-js, a maintained barcode library.
 // The GS1 string is rendered without parentheses for the barcode itself,
-// and the human-readable string is shown below it.
+// and the human-readable string is shown below it, one application
+// identifier per line, so no AI ever splits mid-token across a line break.
 export default function DataMatrix({ text, label }: { text: string; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
+  const lines = text.match(/\(\d{2}\)[^(]+/g) || [text];
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +37,11 @@ export default function DataMatrix({ text, label }: { text: string; label: strin
   if (failed) {
     return (
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
-        <p className="font-mono text-xs break-all">{text}</p>
+        <p className="font-mono text-xs">
+          {lines.map((l) => (
+            <span key={l} className="block">{l}</span>
+          ))}
+        </p>
         <p className="mt-1 text-xs text-slate-500">{label}, barcode preview unavailable, use the text above</p>
       </div>
     );
@@ -44,7 +50,11 @@ export default function DataMatrix({ text, label }: { text: string; label: strin
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-3 text-center">
       <canvas ref={canvasRef} className="mx-auto max-w-full" aria-label={`DataMatrix code for ${label}`} />
-      <p className="mt-2 font-mono text-[11px] break-all text-slate-600">{text}</p>
+      <p className="mt-2 font-mono text-[11px] text-slate-600">
+        {lines.map((l) => (
+          <span key={l} className="block">{l}</span>
+        ))}
+      </p>
       <p className="text-xs text-slate-500">{label}</p>
     </div>
   );

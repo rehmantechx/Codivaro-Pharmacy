@@ -1,7 +1,11 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 
 const endpoints = [
+  { method: "GET", path: "/api/health", purpose: "Live backend status, latency, row counts, RLS and audit immutability", auth: "Public, no role" },
   { method: "GET", path: "/api/medicines", purpose: "List medicines with GTIN and stock", auth: "Pharmacist, Auditor" },
   { method: "POST", path: "/api/batches", purpose: "Register a batch, validate GTIN and expiry", auth: "Pharmacist only" },
   { method: "GET", path: "/api/batches", purpose: "List batches with expiry risk", auth: "Pharmacist, Auditor" },
@@ -24,6 +28,23 @@ const tables = [
 ];
 
 export default function ArchitecturePage() {
+  const [health, setHealth] = useState<Record<string, unknown> | null>(null);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    const started = performance.now();
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((j) => {
+        setLatencyMs(Math.round(performance.now() - started));
+        setHealth(j as Record<string, unknown>);
+      })
+      .catch(() => setHealth(null));
+  }, []);
+
+  const counts = (health?.rowCounts as Record<string, number> | undefined) || null;
+  const rls = typeof health?.rls === "string" ? health.rls : null;
+
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -37,13 +58,34 @@ export default function ArchitecturePage() {
         </p>
 
         <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+          <h2 className="text-lg font-bold">Live backend status, GET /api/health</h2>
+          <p className="mt-1 text-sm text-[#5f5c52]">Fetched live from this deployment when the page loads. Day 1 is honest demo status, Day 2 shows the live Neon connection here.</p>
+          {!health ? (
+            <p className="mt-4 text-sm text-[#5f5c52]">Checking /api/health...</p>
+          ) : (
+            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Status</dt><dd className="mt-1 font-semibold">{String(health.status || "unknown")}</dd><dd className="text-xs text-[#5f5c52]">Backend: {String(health.backend || "unknown")}</dd></div>
+              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Response latency</dt><dd className="mt-1 font-semibold">{latencyMs === null ? "not measured" : `${latencyMs} ms`}</dd><dd className="text-xs text-[#5f5c52]">Live Postgres: {health.livePostgres ? "yes" : "no"}</dd></div>
+              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">RLS, audit log</dt><dd className="mt-1 font-semibold">{rls || "not connected"}</dd><dd className="text-xs text-[#5f5c52]">Audit immutability: Day 2 trigger, Day 1 append-only store</dd></div>
+              {counts && (
+                <>
+                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batches, seeded</dt><dd className="mt-1 font-semibold">{counts.batches ?? "not reported"}</dd></div>
+                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials, seeded</dt><dd className="mt-1 font-semibold">{counts.serials ?? "not reported"}</dd></div>
+                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Audit entries, seeded</dt><dd className="mt-1 font-semibold">{counts.auditEntries ?? "not reported"}</dd></div>
+                </>
+              )}
+            </dl>
+          )}
+        </section>
+
+        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
           <h2 className="text-lg font-bold">System flow</h2>
           <ol className="mt-4 space-y-2 text-sm text-[#3d3a33]">
             <li><span className="font-semibold">1. Browser, Next.js:</span> pharmacist pastes a GS1 string at the counter.</li>
             <li><span className="font-semibold">2. GS1 parser, lib/gs1.ts:</span> reads (01) GTIN, (17) expiry, (10) batch, (21) serial, validates the GTIN check digit.</li>
             <li><span className="font-semibold">3. API client, lib/api.ts:</span> request interceptor adds the demo role, response interceptor maps success and failure to one result shape.</li>
             <li><span className="font-semibold">4. Day 2 Route Handler:</span> validates the payload again and checks the role claim from Neon Auth.</li>
-            <li><span className="font-semibold">5. Postgres function:</span> locks the serial row, checks recalled, duplicate, and expired, all in one transaction, then marks the serial Used and writes the audit log.</li>
+            <li><span className="font-semibold">5. Postgres function:</span> locks the serial row, checks recalled, duplicate, expired, FEFO, serial-batch and GTIN match, scanned expiry match, and stock, all in one transaction, then marks the serial Used and writes the audit log.</li>
             <li><span className="font-semibold">6. Counter:</span> shows DISPENSED, or BLOCKED with the exact reason.</li>
           </ol>
         </section>

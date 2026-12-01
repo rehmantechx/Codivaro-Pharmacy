@@ -77,7 +77,7 @@ A batch is Exempt when its manufacture date is before 9 October 2026. Exempt bat
 | id | uuid, primary key | Server generated |
 | batch_id | uuid, references batches | |
 | gtin | text | Must match the batch medicine GTIN |
-| serial | text, unique | Randomised unique hexadecimal, 12 to 20 characters, AI (21) |
+| serial | text, unique | GS1 alphanumeric serial, 6 to 20 characters, letters, digits, hyphen, underscore, AI (21). Our own batches use randomised 12-character hex serials |
 | status | text | Available, Used, Quarantined |
 | dispensed_at | timestamptz, nullable | Set once, on successful dispense |
 | dispensed_by | uuid, nullable, references users | Pharmacist who dispensed it |
@@ -105,7 +105,7 @@ The unique constraint on `serial` is the duplicate block. A second dispense of t
 | reason | text | Auditor reason, required |
 | recalled_by | uuid, references users | Auditor only |
 | recalled_at | timestamptz | Server time |
-| serials_quarantined | integer | Count of serials moved to Quarantined by this recall |
+| serials_quarantined | integer | Count of serials moved to Quarantined by this recall, plus packs quarantined from remaining stock, which also sets quantity_remaining to 0 |
 
 ### audit_log
 
@@ -132,9 +132,9 @@ Day 1 endpoints are implemented by the frontend API client, `lib/api.ts`, agains
 | POST /api/batches | Register a batch | Pharmacist only | Validate GTIN check digit, expiry format, manufacture date, set Exempt flag, write audit log |
 | GET /api/batches | List batches with expiry risk | Pharmacist, Auditor | RLS, both roles read, expiry risk computed server-side |
 | GET /api/batches?medicine_id=...&fefo=true | FEFO suggestion for a medicine | Pharmacist only | Earliest-expiry eligible batch first, exclude Expired, Recalled, Quarantined |
-| POST /api/dispense | Dispense one pack by GS1 string or serial | Pharmacist only | Parse GS1 server-side, validate GTIN, check batch, recalled, duplicate, expired, in one Postgres transaction, lock the serial row, mark Used, decrement batch, write audit log, reject with a specific reason on any failure |
+| POST /api/dispense | Dispense one pack by GS1 string or serial | Pharmacist only | Parse GS1 server-side, validate GTIN, check batch, recalled, duplicate, expired, FEFO block, serial-batch and GTIN match, scanned expiry match, and stock, in one Postgres transaction, lock the serial row, mark Used, decrement batch, write audit log, reject with a specific reason on any failure |
 | GET /api/serials/:serial | Verify one serial | Pharmacist, Auditor | Return status Available, Used, Quarantined, plus batch and first dispense details if Used |
-| POST /api/recall | Recall a batch | Auditor only | Quarantine every remaining serial in the batch in one transaction, list already-dispensed serials for trace, write audit log |
+| POST /api/recall | Recall a batch | Auditor only | Quarantine every remaining serial and every remaining pack in the batch in one transaction, set quantity_remaining to 0, list already-dispensed serials for trace, write audit log |
 | GET /api/quarantine | List quarantined serials and batches | Auditor only | RLS, auditor only |
 | GET /api/audit-log | List audit entries, newest first | Auditor only, Pharmacist sees own dispenses only | RLS, auditor reads all, pharmacist reads own actions only, no UPDATE, no DELETE |
 | GET /api/expiry-risk | Expiring in 30, 60, 90 days, value at risk | Pharmacist, Auditor | Computed server-side from batch expiry and remaining quantity |
@@ -154,9 +154,13 @@ Pharmacist pastes GS1 string at the counter
        3. Reject if batch is Recalled or Quarantined
        4. Reject if serial status is Used, reason DUPLICATE, return first dispense
        5. Reject if pack expiry is before today, reason EXPIRED
-       6. Mark serial Used, set dispensed_at and dispensed_by
-       7. Decrement batch quantity_remaining
-       8. Insert dispense row and audit_log row
+       6. Reject if the scanned serial belongs to a different batch or GTIN, reason SERIAL_BATCH_MISMATCH
+       7. Reject if the scanned (17) expiry does not match batch.expiry_date, reason EXPIRY_MISMATCH
+       8. Reject if batch quantity_remaining is 0, reason OUT_OF_STOCK
+       9. Reject if an earlier-expiring eligible batch of the same medicine has stock, reason BLOCKED_FEFO, return the batch to pull first
+       10. Mark serial Used, set dispensed_at and dispensed_by
+       11. Decrement batch quantity_remaining
+       12. Insert dispense row and audit_log row
      Commit, or roll back everything on any failure
   -> Response interceptor maps the result to a success or a specific block
   -> Counter shows DISPENSED, or BLOCKED with the exact reason

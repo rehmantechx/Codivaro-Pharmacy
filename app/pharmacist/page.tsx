@@ -7,7 +7,7 @@ import DataMatrix from "@/components/DataMatrix";
 import { api } from "@/lib/api";
 import { getRole } from "@/lib/auth";
 import { DEMO_STRINGS, MEDICINES, PHARMACY_NAME, type Batch } from "@/lib/demo-data";
-import { daysUntil, formatDate, isValidGtin, parseGs1 } from "@/lib/gs1";
+import { daysUntil, formatDate, isValidGtin, parseGs1, todayPKT } from "@/lib/gs1";
 import { loadState, type StoreState } from "@/lib/store";
 
 const STATIONS = ["Register", "Scan", "Verify", "Dispense", "Audit"];
@@ -25,9 +25,12 @@ export default function PharmacistPage() {
   const [reg, setReg] = useState({ medicineId: MEDICINES[0].id, batchNo: "", expiryDate: "2027-12-31", manufactureDate: "2026-06-01", quantity: "50", supplier: "" });
   const [regMsg, setRegMsg] = useState<string | null>(null);
   const [today, setToday] = useState<Date | null>(null);
+  // The station strip follows the last action the pharmacist took, it is
+  // not stuck on Scan. Register is 0, Scan 1, Verify 2, Dispense 3, Audit 4.
+  const [station, setStation] = useState(1);
 
   useEffect(() => {
-    setToday(new Date());
+    setToday(todayPKT());
     const r = getRole();
     setRole(r);
     if (r !== "pharmacist") {
@@ -41,34 +44,34 @@ export default function PharmacistPage() {
     });
   }, []);
 
-  async function refresh() {
-    const res = await api.getState();
-    if (res.ok && res.data) setState(res.data);
-  }
-
   async function dispense() {
     setBusy(true);
     setResult(null);
     const res = await api.dispense(gs1);
     setBusy(false);
-    if (!res.ok) {
+    if (!res.ok || !res.data) {
       setResult({ ok: false, message: res.error || "Dispense failed." });
-      await refresh();
       return;
     }
-    const d = res.data;
-    if (!d) {
-      setResult({ ok: false, message: "No result returned." });
-      return;
+    // The API returns the fresh state with the result, so the counters on
+    // this page update on the same click, no second round-trip.
+    setState(res.data.state);
+    const d = res.data.result;
+    if (d.ok) {
+      setResult({ ok: true, message: d.message });
+      setStation(3);
+    } else {
+      setResult({ ok: false, code: d.code, message: d.message });
+      setStation(2);
     }
-    if (d.ok) setResult({ ok: true, message: d.message });
-    else setResult({ ok: false, code: d.code, message: d.message });
-    await refresh();
   }
 
   async function showFefo() {
     const res = await api.fefo(fefoMedicine);
-    if (res.ok) setFefo(res.data);
+    if (res.ok) {
+      setFefo(res.data);
+      setStation(2);
+    }
   }
 
   async function register() {
@@ -98,11 +101,12 @@ export default function PharmacistPage() {
       exempt: new Date(reg.manufactureDate) < new Date("2026-10-09"),
     };
     const res = await api.register(batch);
-    if (!res.ok) setRegMsg(res.error || "Registration failed.");
+    if (!res.ok || !res.data) setRegMsg(res.error || "Registration failed.");
     else {
+      setState(res.data.state);
       setRegMsg(`Batch ${batch.batchNo} registered${batch.exempt ? ", marked Exempt (manufactured before 9 Oct 2026)" : ""}.`);
       setReg({ ...reg, batchNo: "", supplier: "" });
-      await refresh();
+      setStation(0);
     }
   }
 
@@ -127,7 +131,7 @@ export default function PharmacistPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-sm text-[#5f5c52]">This page is for a Pharmacist only. You are signed in as {role === "auditor" ? "a Medical Auditor" : "no role"}. Route guards block cross-role access.</p>
+          <p className="mt-2 text-sm text-[#5f5c52]">Sign in required. Choose a role to access this workbench. This page is for a Pharmacist only.</p>
           <Link href="/login" className="mt-4 inline-block rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Go to login</Link>
         </div>
       </AppShell>
@@ -152,7 +156,7 @@ export default function PharmacistPage() {
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[34px] font-bold leading-tight sm:text-[40px]">Pharmacist dashboard</h1>
-            <p className="mt-1 text-sm text-[#5f5c52]">{PHARMACY_NAME}, Demo Data. Station 2 of 5: Scan, then verify, then dispense.</p>
+            <p className="mt-1 text-sm text-[#5f5c52]">{PHARMACY_NAME}, Demo Data. Station {station + 1} of 5: {STATIONS[station]}.</p>
           </div>
           <button
             type="button"
@@ -166,15 +170,15 @@ export default function PharmacistPage() {
         {/* Station strip, PioneerRx pattern */}
         <ol className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
           {STATIONS.map((s, i) => (
-            <li key={s} className={i === 1 ? "rounded-full bg-[#c8f04a] px-3 py-1.5" : "rounded-full border border-[#d9d4c5] bg-white px-3 py-1.5 text-[#5f5c52]"}>
-              {i + 1}. {s}{i === 1 ? " (you are here)" : ""}
+            <li key={s} className={i === station ? "rounded-full bg-[#c8f04a] px-3 py-1.5" : "rounded-full border border-[#d9d4c5] bg-white px-3 py-1.5 text-[#5f5c52]"}>
+              {i + 1}. {s}{i === station ? " (you are here)" : ""}
             </li>
           ))}
         </ol>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{state.batches.filter((b) => b.status === "Active").length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Active batches</p></div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[#5f5c52]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batches expiring, value at risk</p></div>
+          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[#5f5c52]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batches expiring soon</p></div>
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{usedCount}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials dispensed in demo</p></div>
         </section>
 
@@ -259,7 +263,7 @@ export default function PharmacistPage() {
                 <label className="block">Expiry date<input type="date" value={reg.expiryDate} onChange={(e) => setReg({ ...reg, expiryDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
                 <label className="block">Manufacture date<input type="date" value={reg.manufactureDate} onChange={(e) => setReg({ ...reg, manufactureDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
               </div>
-              <label className="block">Supplier<input value={reg.supplier} onChange={(e) => setReg({ ...reg, supplier: e.target.value })} placeholder="Getz Pharma" className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
+              <label className="block">Supplier<input value={reg.supplier} onChange={(e) => setReg({ ...reg, supplier: e.target.value })} placeholder="Haleon" className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
               <button type="button" onClick={register} className="rounded-lg bg-[#c8f04a] px-4 py-2 text-sm font-semibold text-[#16161a]">Register batch</button>
               {regMsg && <p className="rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3">{regMsg}</p>}
             </div>

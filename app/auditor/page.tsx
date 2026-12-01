@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 import { api } from "@/lib/api";
 import { getRole } from "@/lib/auth";
 import { PHARMACY_NAME } from "@/lib/demo-data";
-import { formatDate } from "@/lib/gs1";
+import { formatDate, formatDateTime } from "@/lib/gs1";
 import { loadState, type StoreState } from "@/lib/store";
 
 export default function AuditorPage() {
@@ -46,11 +46,12 @@ export default function AuditorPage() {
     setBusy(true);
     const res = await api.recall(recallBatchNo, recallReason.trim());
     setBusy(false);
-    if (!res.ok) setRecallMsg(res.error || "Recall failed.");
+    if (!res.ok || !res.data) setRecallMsg(res.error || "Recall failed.");
     else {
-      setRecallMsg(res.data?.message || "Recall complete.");
-      const s = await api.getState();
-      if (s.ok && s.data) setState(s.data);
+      // The API returns the fresh state with the result, so the audit count
+      // and the batch status update on the same click.
+      setRecallMsg(res.data.message);
+      setState(res.data.state);
     }
   }
 
@@ -70,7 +71,7 @@ export default function AuditorPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-12">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-[#5f5c52]">This page is for a Medical Auditor only. You are signed in as {role === "pharmacist" ? "a Pharmacist" : "no role"}. Route guards block cross-role access.</p>
+          <p className="mt-2 text-[#5f5c52]">Sign in required. Choose a role to access this workbench. This page is for a Medical Auditor only.</p>
           <Link href="/login" className="mt-4 inline-block rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Go to login</Link>
         </div>
       </AppShell>
@@ -106,7 +107,7 @@ export default function AuditorPage() {
 
         <section className="mt-4 rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
           <h2 className="text-lg font-bold">Run a batch recall</h2>
-          <p className="mt-1 text-sm text-[#5f5c52]">One action quarantines every remaining serial from the batch. Already dispensed serials are listed below for patient trace.</p>
+          <p className="mt-1 text-sm text-[#5f5c52]">One action quarantines the whole batch, every remaining serial and every remaining pack. Already dispensed serials are listed below for patient trace.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <select value={recallBatchNo} onChange={(e) => setRecallBatchNo(e.target.value)} className="rounded-lg border border-[#d9d4c5] bg-white p-2 text-sm">
               {state.batches.map((b) => <option key={b.id} value={b.batchNo}>{b.batchNo}, {b.medicineName}, {b.status}</option>)}
@@ -139,7 +140,7 @@ export default function AuditorPage() {
                 {dispensed.map((s) => (
                   <li key={s.serial} className="rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3">
                     <span className="font-mono font-semibold">{s.serial}</span>, {s.medicineName}, batch {s.batchNo}
-                    {s.dispensedAt ? `, dispensed ${new Date(s.dispensedAt).toLocaleString("en-GB")}` : ""}
+                    {s.dispensedAt ? `, dispensed ${formatDateTime(new Date(s.dispensedAt))}` : ""}
                   </li>
                 ))}
               </ul>
@@ -177,7 +178,9 @@ export default function AuditorPage() {
           </div>
           {(() => {
             const q = serialQuery.trim().toUpperCase();
-            const shown = q ? state.audit.filter((a) => (a.serial || "").toUpperCase().includes(q) || (a.batchNo || "").toUpperCase().includes(q)) : state.audit;
+            const shown = (q ? state.audit.filter((a) => (a.serial || "").toUpperCase().includes(q) || (a.batchNo || "").toUpperCase().includes(q)) : state.audit)
+              .slice()
+              .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
             if (shown.length === 0) return <p className="mt-3 text-sm text-[#5f5c52]">No audit entries match that serial or batch.</p>;
             return (
             <div className="mt-4 overflow-x-auto">
@@ -186,7 +189,7 @@ export default function AuditorPage() {
                 <tbody>
                   {shown.map((a) => (
                     <tr key={a.id} className="border-b border-[#f0ede4] align-top">
-                      <td className="py-2 pr-3 whitespace-nowrap">{new Date(a.createdAt).toLocaleString("en-GB")}</td>
+                      <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(new Date(a.createdAt))}</td>
                       <td className="py-2 pr-3">{a.actorRole}</td>
                       <td className="py-2 pr-3 font-mono text-xs font-semibold">{a.action}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{a.serial || ""} {a.batchNo ? `(${a.batchNo})` : ""}</td>

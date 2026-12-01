@@ -72,7 +72,9 @@ export function parseExpiryYYMMDD(raw: string): Date | null {
 }
 
 // Fixed-length GS1 application identifiers, in characters after the 2-digit AI.
-const FIXED_LEN: Record<string, number> = { "01": 14, "17": 6 };
+// 00 SSCC (18), 01 GTIN (14), 11 production date (6), 15 best-before (6),
+// 17 expiry (6). Variable-length AIs (10, 21) run to the next GS separator.
+const FIXED_LEN: Record<string, number> = { "00": 18, "01": 14, "11": 6, "15": 6, "17": 6 };
 
 function parseFields(raw: string): { ok: true; fields: Map<string, string> } | { ok: false; error: Gs1Error } {
   const fields = new Map<string, string>();
@@ -175,6 +177,14 @@ export function parseGs1(input: string): { ok: true; data: ParsedGs1 } | { ok: f
 
 export function formatDate(date: Date): string {
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Karachi" });
+}
+
+// One date format everywhere in the UI: DD MMM YYYY, 24-hour PKT time.
+// Example: 30 Nov 2026, 15:02.
+export function formatDateTime(date: Date): string {
+  const d = date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Karachi" });
+  const t = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Karachi" });
+  return `${d}, ${t}`;
 }
 
 export function daysUntil(date: Date, from: Date = new Date()): number {

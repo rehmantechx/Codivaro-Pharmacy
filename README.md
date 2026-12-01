@@ -48,15 +48,15 @@ A pharmacist enters the medicine, GTIN, batch or lot number, expiry date, quanti
 
 ### 2. Scan and dispense a pack
 
-A pharmacist pastes a GS1 string, or types a serial, at the counter. The GS1 parser reads each Application Identifier and shows it separately. The system then checks, in this order: serial format, GTIN check digit, batch exists, batch recalled, serial already Used, pack expired, pack exempt. Only a pack that passes every check dispenses. A failed check shows the exact reason, not a generic error. A successful dispense records the serial, batch, medicine, pharmacist, and server time in the audit log, and the serial becomes Used.
+A pharmacist pastes a GS1 string, or types a serial, at the counter. The GS1 parser reads each Application Identifier and shows it separately. The system then checks, in this order: serial format, GTIN check digit, batch exists, GTIN matches the batch, batch recalled or quarantined, batch expired, serial belongs to this batch and GTIN, scanned expiry matches the batch expiry, pack expired on the scanned date, serial already Used, serial quarantined, serial in the registry, stock left, FEFO. Only a pack that passes every check dispenses. A failed check shows the exact reason, not a generic error. A successful dispense records the serial, batch, medicine, pharmacist, and server time in the audit log, and the serial becomes Used. Exempt batches, manufactured before 9 October 2026, still dispense, they are only hard-blocked when expired or recalled.
 
 ### 3. FEFO, First-Expired, First-Out
 
-When a pharmacist selects a medicine, the system suggests the earliest-expiring eligible batch first. Expired, recalled, and quarantined batches are never suggested. If a dispense needs more packs than one batch holds, the dispense is split across batches in FEFO order, and each part is logged separately.
+When a pharmacist selects a medicine, the system suggests the earliest-expiring eligible batch first. Expired, recalled, and quarantined batches are never suggested. FEFO is hard-enforced on Day 1: dispensing from a later-expiring batch while an earlier-expiring eligible batch still has stock is blocked with BLOCKED_FEFO, the blocked attempt is written to the audit log, and the pharmacist is told exactly which batch to pull first. Each dispense is one pack, one serial, one GS1 string, a dispense is never split across batches.
 
 ### 4. Recall and quarantine
 
-An auditor selects a batch and runs a recall with a reason. Every remaining serial from that batch moves to Quarantined at once, dispensing from that batch is blocked, and the recall is written to the audit log. Serials already dispensed from the recalled batch are listed separately for patient trace, with their dispense time and pharmacist.
+An auditor selects a batch and runs a recall with a reason. Every remaining serial from that batch moves to Quarantined and every remaining pack is quarantined at once, remaining stock goes to 0, dispensing from that batch is blocked, and the recall is written to the audit log. Serials already dispensed from the recalled batch are listed separately for patient trace, with their dispense time and pharmacist.
 
 ### 5. Audit
 
@@ -64,12 +64,12 @@ Every dispense, block, recall, quarantine, and batch registration is written to 
 
 ## Business rules
 
-1. GS1 DataMatrix format only. Application Identifiers are (01) GTIN, 14 digits, (17) expiry, YYMMDD, (10) batch or lot, up to 20 characters, and (21) serial, randomised unique hexadecimal, 12 to 20 characters.
+1. GS1 DataMatrix format only. Application Identifiers are (01) GTIN, 14 digits, (17) expiry, YYMMDD, (10) batch or lot, up to 20 characters, and (21) serial, GS1 alphanumeric, 6 to 20 characters, letters, digits, hyphen, underscore. Our own batches use randomised 12-character hex serials.
 2. A GTIN with a wrong check digit is rejected with a specific message. The check digit is calculated with the GS1 algorithm, weights 3 and 1 alternating from the right.
 3. A serial is unique across the whole pharmacy. A second dispense of the same serial is blocked as DUPLICATE, and the first dispense is shown.
 4. An expired pack is blocked. Expiry is checked on the date of dispensing, using the pack expiry date.
 5. A recalled or quarantined batch is blocked for every serial in that batch.
-6. FEFO is enforced by the server on Day 2, and suggested by the frontend on Day 1. The earliest-expiring eligible batch is suggested first, and expired, recalled, and quarantined batches are excluded.
+6. FEFO is hard-enforced on Day 1, and enforced again in the database on Day 2. Dispensing from a later-expiring batch while an earlier-expiring eligible batch still has stock is blocked with BLOCKED_FEFO, the blocked attempt is written to the audit log, and the pharmacist is told which batch to pull first. Expired, recalled, and quarantined batches are excluded from FEFO.
 7. Batches manufactured before 9 October 2026 are Exempt. They are displayed as Exempt, and dispensing them does not require a serial.
 8. The audit log is immutable. No interface action edits or deletes an audit entry.
 9. A pharmacist cannot perform auditor actions, and an auditor cannot dispense. Role checks run on the server on Day 2, not only in the interface.

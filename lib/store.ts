@@ -25,19 +25,26 @@ function clone<T>(value: T): T {
 
 export function loadState(): StoreState {
   if (typeof window === "undefined") {
-    return { batches: clone(INITIAL_BATCHES), serials: clone(INITIAL_SERIALS), audit: clone(INITIAL_AUDIT) };
+    return sortAuditDesc({ batches: clone(INITIAL_BATCHES), serials: clone(INITIAL_SERIALS), audit: clone(INITIAL_AUDIT) });
   }
   try {
     const raw = window.localStorage.getItem(STATE_KEY);
     if (!raw) {
       const fresh: StoreState = { batches: clone(INITIAL_BATCHES), serials: clone(INITIAL_SERIALS), audit: clone(INITIAL_AUDIT) };
       window.localStorage.setItem(STATE_KEY, JSON.stringify(fresh));
-      return fresh;
+      return sortAuditDesc(fresh);
     }
-    return JSON.parse(raw) as StoreState;
+    return sortAuditDesc(JSON.parse(raw) as StoreState);
   } catch {
-    return { batches: clone(INITIAL_BATCHES), serials: clone(INITIAL_SERIALS), audit: clone(INITIAL_AUDIT) };
+    return sortAuditDesc({ batches: clone(INITIAL_BATCHES), serials: clone(INITIAL_SERIALS), audit: clone(INITIAL_AUDIT) });
   }
+}
+
+// The audit log is always newest first. Sorting here, on every load, is
+// the one place that guarantees it, whatever order the seeds were written in.
+function sortAuditDesc(state: StoreState): StoreState {
+  state.audit.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return state;
 }
 
 export function saveState(state: StoreState): void {
@@ -166,10 +173,38 @@ export function fefoSuggestion(state: StoreState, medicineId: string): Batch | n
   return eligible[0] || null;
 }
 
-export function recallBatch(state: StoreState, batchNo: string, reason: string): { ok: boolean; quarantined: number; message: string } {
+// Blocked-serial breakdown for the Overview card. The three buckets are
+// mutually exclusive by construction, so quarantined + expired + recalled
+// always equals blocked, never more, never less:
+// - Quarantined: the serial itself is quarantined.
+// - Expired: the serial is not quarantined, but its batch is Expired.
+// - Recalled: the serial is not quarantined, but its batch is Recalled.
+export interface BlockedBreakdown {
+  blocked: number;
+  quarantined: number;
+  expired: number;
+  recalled: number;
+}
+
+export function blockedSerialBreakdown(state: StoreState): BlockedBreakdown {
+  const batchByNo = new Map(state.batches.map((b) => [b.batchNo, b]));
+  const blocked = state.serials.filter((s) => {
+    const batch = batchByNo.get(s.batchNo);
+    return s.status === "Quarantined" || batch?.status === "Expired" || batch?.status === "Recalled";
+  });
+  const quarantined = blocked.filter((s) => s.status === "Quarantined").length;
+  const expired = blocked.filter((s) => s.status !== "Quarantined" && batchByNo.get(s.batchNo)?.status === "Expired").length;
+  const recalled = blocked.filter((s) => s.status !== "Quarantined" && batchByNo.get(s.batchNo)?.status === "Recalled").length;
+  return { blocked: blocked.length, quarantined, expired, recalled };
+}
+
+export function recallBatch(state: StoreState, batchNo: string, reason: string): { ok: boolean; quarantined: number; packsQuarantined: number; message: string } {
   const batch = state.batches.find((b) => b.batchNo === batchNo);
-  if (!batch) return { ok: false, quarantined: 0, message: `Batch ${batchNo} was not found.` };
-  if (batch.status === "Recalled") return { ok: false, quarantined: 0, message: `Batch ${batchNo} is already recalled.` };
+  if (!batch) return { ok: false, quarantined: 0, packsQuarantined: 0, message: `Batch ${batchNo} was not found.` };
+  if (batch.status === "Recalled") return { ok: false, quarantined: 0, packsQuarantined: 0, message: `Batch ${batchNo} is already recalled.` };
+  // A recall quarantines the whole batch, not only the serials tracked in
+  // this registry. Every remaining pack is pulled from the shelf, so a
+  // recall on a batch with stock left never reports 0 quarantined.
   let quarantined = 0;
   for (const serial of state.serials) {
     if (serial.batchNo === batchNo && serial.status === "Available") {
@@ -177,9 +212,15 @@ export function recallBatch(state: StoreState, batchNo: string, reason: string):
       quarantined += 1;
     }
   }
+  const packsQuarantined = batch.remaining;
+  batch.remaining = 0;
   batch.status = "Recalled";
-  addAudit(state, { actorRole: "Medical Auditor", action: "RECALL_RUN", serial: null, batchNo, reason: `Recall, ${reason}, ${quarantined} serials quarantined` });
-  return { ok: true, quarantined, message: `Batch ${batchNo} recalled. ${quarantined} serials quarantined.` };
+  // The message leads with the packs, because that is what a recall pulls
+  // from the shelf. Tracked serials are mentioned only when there are any,
+  // so a recall never reads "0 serials quarantined" as its headline.
+  const serialPart = quarantined > 0 ? `, ${quarantined} serials quarantined` : "";
+  addAudit(state, { actorRole: "Medical Auditor", action: "RECALL_RUN", serial: null, batchNo, reason: `Recall, ${reason}, ${packsQuarantined} packs quarantined${serialPart}` });
+  return { ok: true, quarantined, packsQuarantined, message: `Batch ${batchNo} recalled, ${packsQuarantined} remaining packs quarantined${serialPart}.` };
 }
 
 // Batch registration is atomic in effect: the batch and its serials are

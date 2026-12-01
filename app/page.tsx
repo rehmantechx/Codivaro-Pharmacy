@@ -1,8 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import DataMatrix from "@/components/DataMatrix";
-import { INITIAL_AUDIT, INITIAL_BATCHES, INITIAL_SERIALS, PHARMACY_NAME } from "@/lib/demo-data";
-import { daysUntil, formatDate } from "@/lib/gs1";
+import { PHARMACY_NAME } from "@/lib/demo-data";
+import { daysUntil, formatDate, todayPKT } from "@/lib/gs1";
+import { loadState, blockedSerialBreakdown, type StoreState } from "@/lib/store";
 
 const GS1_DEMO = "(01)89640001234560(17)261231(10)PAN-2503(21)D4E5F6A7B8C9";
 
@@ -19,30 +23,74 @@ const STATIONS = [
 ];
 
 export default function Home() {
-  // Day 1 demo date, fixed so the page prerenders. The live Day 2 build uses server time.
-  const today = new Date("2026-12-01T00:00:00");
-  const active = INITIAL_BATCHES.filter((b) => b.status === "Active");
+  const [state, setState] = useState<StoreState | null>(null);
+  const [health, setHealth] = useState<{ livePostgres: boolean } | null>(null);
+  const [today, setToday] = useState<Date | null>(null);
+
+  useEffect(() => {
+    // todayPKT() reads the current time, so it runs in useEffect, not at
+    // render, or the Next.js prerender blocks it.
+    setToday(todayPKT());
+    setState(loadState());
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((j) => setHealth({ livePostgres: !!j.livePostgres }))
+      .catch(() => setHealth(null));
+    const onStorage = () => setState(loadState());
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  if (!state || !today) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <div className="h-10 w-64 animate-pulse rounded bg-[#d9d4c5]" />
+          <p className="mt-4 text-sm text-[#5f5c52]">Loading overview...</p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const batches = state.batches;
+  const serials = state.serials;
+  const audit = state.audit;
+  const active = batches.filter((b) => b.status === "Active");
+  const nonRecalled = batches.filter((b) => b.status !== "Recalled");
   const expiring30 = active.filter((b) => { const d = daysUntil(new Date(b.expiryDate), today); return d >= 0 && d <= 30; });
   const expiring90 = active.filter((b) => { const d = daysUntil(new Date(b.expiryDate), today); return d > 30 && d <= 90; });
-  const used = INITIAL_SERIALS.filter((s) => s.status === "Used");
-  const quarantined = INITIAL_SERIALS.filter((s) => s.status === "Quarantined");
-  const blockedSerials = INITIAL_SERIALS.filter((s) => {
-    const batch = INITIAL_BATCHES.find((b) => b.batchNo === s.batchNo);
+  const used = serials.filter((s) => s.status === "Used");
+  // One shared helper computes the blocked count and its breakdown, so the
+  // big number and the subtitle can never disagree. See lib/store.ts.
+  const blocked = blockedSerialBreakdown(state);
+  const blockedSerials = serials.filter((s) => {
+    const batch = batches.find((b) => b.batchNo === s.batchNo);
     return s.status === "Quarantined" || batch?.status === "Expired" || batch?.status === "Recalled";
   });
+  const blockedParts = [
+    blocked.quarantined > 0 ? `${blocked.quarantined} quarantined` : null,
+    blocked.expired > 0 ? `${blocked.expired} expired` : null,
+    blocked.recalled > 0 ? `${blocked.recalled} recalled` : null,
+  ].filter((p): p is string => p !== null);
   const expiryQueue = [...active].sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime()).slice(0, 5);
   const buckets = [
-    { label: "Expired", count: INITIAL_BATCHES.filter((b) => new Date(b.expiryDate) < today && b.status !== "Recalled").length, color: "#b42318" },
+    { label: "Expired", count: batches.filter((b) => new Date(b.expiryDate) < today && b.status !== "Recalled").length, color: "#b42318" },
     { label: "0-30 days", count: expiring30.length, color: "#b45309" },
     { label: "31-90 days", count: expiring90.length, color: "#d9a441" },
     { label: "91-180 days", count: active.filter((b) => { const d = daysUntil(new Date(b.expiryDate), today); return d > 90 && d <= 180; }).length, color: "#1e4d2b" },
     { label: "Over 180 days", count: active.filter((b) => daysUntil(new Date(b.expiryDate), today) > 180).length, color: "#5b7a68" },
   ];
   const maxBucket = Math.max(1, ...buckets.map((b) => b.count));
-  const eventCounts = ["DISPENSED", "BLOCKED_DUPLICATE", "RECALL_RUN"].map((action) => ({
-    action,
-    count: INITIAL_AUDIT.filter((a) => a.action === action || (action === "RECALL_RUN" && a.action === "RECALL_RUN")).length,
-  }));
+  // One pill for every action present in the log, so the pills always sum to Total.
+  const eventCounts = Object.entries(
+    audit.reduce<Record<string, number>>((acc, a) => {
+      acc[a.action] = (acc[a.action] || 0) + 1;
+      return acc;
+    }, {}),
+  )
+    .map(([action, count]) => ({ action, count }))
+    .sort((a, b) => b.count - a.count || a.action.localeCompare(b.action));
+  const fefoPack = batches.find((b) => b.batchNo === "PAN-2503") || null;
 
   return (
     <AppShell>
@@ -52,7 +100,12 @@ export default function Home() {
           <div>
             <h1 className="font-display text-[34px] font-bold leading-tight sm:text-[40px]">Overview</h1>
             <p className="mt-1 text-sm text-[#5f5c52]">
-              Dispensing, expiry risk, and blocked packs for {PHARMACY_NAME}, Day 1, 1 Dec 2026.
+              Dispensing, expiry risk, and blocked packs for {PHARMACY_NAME}. DRAP S.R.O. 963(I)/2026, PKT (UTC+5).
+            </p>
+            <p className="mt-2">
+              <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${health?.livePostgres ? "bg-[#e4efe3] text-[#1e4d2b]" : "bg-[#f3f0e8] text-[#5f5c52]"}`}>
+                {health?.livePostgres ? "Live Postgres" : "Demo Mode"}
+              </span>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -70,12 +123,12 @@ export default function Home() {
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials dispensed</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none">{used.length}</p>
-            <p className="mt-2 text-xs text-[#5f5c52]">of {INITIAL_SERIALS.length} tracked serials, demo data</p>
+            <p className="mt-2 text-xs text-[#5f5c52]">of {serials.length} tracked serials, demo data</p>
           </div>
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Active batches</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none">{active.length}</p>
-            <p className="mt-2 text-xs text-[#5f5c52]">{INITIAL_BATCHES.length} batches registered in total</p>
+            <p className="mt-2 text-xs text-[#5f5c52]">{batches.length} batches registered in total</p>
           </div>
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Expiring in 30 days</p>
@@ -84,8 +137,8 @@ export default function Home() {
           </div>
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials blocked</p>
-            <p className="font-display mt-1 text-[42px] font-bold leading-none text-[#b42318]">{blockedSerials.length}</p>
-            <p className="mt-2 text-xs text-[#5f5c52]">{quarantined.length} quarantined, {INITIAL_AUDIT.length} audit entries</p>
+            <p className="font-display mt-1 text-[42px] font-bold leading-none text-[#b42318]">{blocked.blocked}</p>
+            <p className="mt-2 text-xs text-[#5f5c52]">{blockedParts.length > 0 ? blockedParts.join(", ") : "none"}</p>
           </div>
         </section>
 
@@ -93,7 +146,7 @@ export default function Home() {
         <section className="mt-4 grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-[#16161a]/15 bg-white p-5">
             <h2 className="text-base font-bold">Expiry risk by bucket</h2>
-            <p className="mt-0.5 text-xs text-[#5f5c52]">Batches by days to expiry. Expired and recalled are never suggested for FEFO.</p>
+            <p className="mt-0.5 text-xs text-[#5f5c52]">Batches by days to expiry, {nonRecalled.length} non-recalled batches. Expired and recalled are never suggested for FEFO.</p>
             <div className="mt-5 space-y-3">
               {buckets.map((b) => (
                 <div key={b.label} className="flex items-center gap-3 text-sm">
@@ -112,7 +165,7 @@ export default function Home() {
                   {e.action}: {e.count}
                 </span>
               ))}
-              <span className="rounded-full border border-[#d9d4c5] bg-[#f3f0e8] px-3 py-1 font-mono font-semibold">Total: {INITIAL_AUDIT.length}</span>
+              <span className="rounded-full border border-[#d9d4c5] bg-[#f3f0e8] px-3 py-1 font-mono font-semibold">Total: {audit.length}</span>
             </div>
           </div>
 
@@ -121,7 +174,7 @@ export default function Home() {
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Counter, live demo</p>
                 <h2 className="mt-1 text-lg font-bold">Panadol Extra 500mg</h2>
-                <p className="text-xs text-[#5f5c52]">Batch PAN-2503, Getz Pharma, Exempt, FEFO first</p>
+                <p className="text-xs text-[#5f5c52]">Batch PAN-2503, Haleon, Exempt, FEFO first</p>
               </div>
               <span className="rounded-full bg-[#e4efe3] px-3 py-1 text-xs font-bold text-[#1e4d2b]">DISPENSED</span>
             </div>
@@ -131,7 +184,7 @@ export default function Home() {
               </div>
               <dl className="grid flex-1 grid-cols-2 gap-2 text-sm">
                 <div className="rounded-lg bg-[#f3f0e8] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5f5c52]">GTIN (01)</dt><dd className="font-mono text-xs font-semibold">89640001234560</dd></div>
-                <div className="rounded-lg bg-[#f3f0e8] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5f5c52]">Expiry (17)</dt><dd className="text-xs font-semibold">31 Dec 2026</dd></div>
+                <div className="rounded-lg bg-[#f3f0e8] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5f5c52]">Expiry (17)</dt><dd className="text-xs font-semibold">{fefoPack ? formatDate(new Date(fefoPack.expiryDate)) : "31 Dec 2026"}</dd></div>
                 <div className="rounded-lg bg-[#f3f0e8] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batch (10)</dt><dd className="font-mono text-xs font-semibold">PAN-2503</dd></div>
                 <div className="rounded-lg bg-[#f3f0e8] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serial (21)</dt><dd className="font-mono text-xs font-semibold">D4E5F6A7B8C9</dd></div>
               </dl>

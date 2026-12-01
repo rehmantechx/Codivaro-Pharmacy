@@ -1,6 +1,6 @@
-import { getRole } from "./auth";
-import { dispenseByGs1, fefoSuggestion, loadState, recallBatch, registerBatch, resetState, saveState, type DispenseResult, type StoreState } from "./store";
-import type { Batch } from "./demo-data";
+import type { Role } from "./auth";
+import type { AuditEntry, Batch } from "./demo-data";
+import { loadState, saveState, type DispenseResult, type StoreState } from "./store";
 
 export interface ApiResult<T> {
   ok: boolean;
@@ -9,82 +9,127 @@ export interface ApiResult<T> {
   requestId: string;
 }
 
-function requestId(): string {
-  return `req-${Date.now().toString(36)}-${Math.floor(Math.random() * 1000)}`;
+// Frontend API client. Every action is a real fetch to a Next.js Route
+// Handler, so the Network tab shows real HTTP requests with real status
+// codes. The server is the authority for validation and roles; the client
+// mirrors the latest state in localStorage so every page shows one
+// consistent state even though Vercel serverless gives each function its
+// own server copy (Day 2 removes the mirror: Neon is the single store).
+async function call<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(path, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+    });
+    const json = await res.json().catch(() => null);
+    if (!json || typeof json !== "object") {
+      return {
+        ok: false,
+        data: null,
+        error: `Request failed with HTTP ${res.status}.`,
+        requestId: `req-${Date.now().toString(36)}`,
+      };
+    }
+    return json as ApiResult<T>;
+  } catch {
+    return {
+      ok: false,
+      data: null,
+      error: "Network error. Check the connection and try again.",
+      requestId: `req-${Date.now().toString(36)}`,
+    };
+  }
 }
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function remember(state: StoreState): void {
+  try {
+    saveState(state);
+  } catch {
+    // The mirror is best-effort; the server response is what renders.
+  }
 }
 
-function success<T>(data: T): ApiResult<T> {
-  return { ok: true, data, error: null, requestId: requestId() };
-}
-
-function failure<T>(message: string): ApiResult<T> {
-  return { ok: false, data: null, error: message, requestId: requestId() };
-}
-
-// Every mutation clones the loaded state before touching it, and returns a
-// fresh copy of the new state with the result. The page sets its state from
-// that copy immediately, so the numbers on screen update on the same click,
-// never on the next interaction. React re-renders because the object
-// reference is always new, never the same object mutated in place.
-
-// Frontend API client, Day 1. Request interceptor adds the demo role and a
-// request id. Response interceptor maps every call to one result shape.
-// Day 2: the same methods call Next.js Route Handlers backed by Neon,
-// and the page code keeps the same shape.
 export const api = {
+  async getSession(): Promise<ApiResult<{ role: Role | null }>> {
+    return call<{ role: Role | null }>("/api/auth/session");
+  },
+
+  async login(role: Role): Promise<ApiResult<{ role: Role }>> {
+    return call<{ role: Role }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ role }),
+    });
+  },
+
+  async logout(): Promise<ApiResult<{ signedOut: boolean }>> {
+    return call<{ signedOut: boolean }>("/api/auth/logout", { method: "POST" });
+  },
+
   async getState(): Promise<ApiResult<StoreState>> {
-    await delay(250);
-    const role = getRole();
-    if (!role) return failure<StoreState>("No role selected. Go to Login and select a demo role.");
-    return success(structuredClone(loadState()));
+    const res = await call<StoreState>("/api/state");
+    if (!res.ok || !res.data) return res;
+    // Re-sync when the local mirror is newer than this server copy.
+    try {
+      const mirror = loadState();
+      if (mirror.audit.length > res.data.audit.length) {
+        const sync = await call<StoreState>("/api/state", {
+          method: "POST",
+          body: JSON.stringify({ state: mirror }),
+        });
+        if (sync.ok && sync.data) {
+          remember(sync.data);
+          return sync;
+        }
+        return { ok: true, data: mirror, error: null, requestId: res.requestId };
+      }
+    } catch {
+      // Fall through to the server state.
+    }
+    remember(res.data);
+    return res;
   },
 
   async dispense(gs1: string): Promise<ApiResult<{ result: DispenseResult; state: StoreState }>> {
-    await delay(350);
-    const role = getRole();
-    if (role !== "pharmacist") return failure<{ result: DispenseResult; state: StoreState }>("Blocked. Only a Pharmacist can dispense.");
-    const state = structuredClone(loadState());
-    const result = dispenseByGs1(state, gs1);
-    saveState(state);
-    return success({ result, state: structuredClone(state) });
+    const res = await call<{ result: DispenseResult; state: StoreState }>("/api/dispense", {
+      method: "POST",
+      body: JSON.stringify({ gs1 }),
+    });
+    if (res.ok && res.data) remember(res.data.state);
+    return res;
   },
 
-  async recall(batchNo: string, reason: string): Promise<ApiResult<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>> {
-    await delay(350);
-    const role = getRole();
-    if (role !== "auditor") return failure<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>("Blocked. Only a Medical Auditor can run a recall.");
-    if (!reason.trim()) return failure<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>("A recall reason is required.");
-    const state = structuredClone(loadState());
-    const result = recallBatch(state, batchNo, reason.trim());
-    saveState(state);
-    if (!result.ok) return failure<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>(result.message);
-    return success({ quarantined: result.quarantined, packsQuarantined: result.packsQuarantined, message: result.message, state: structuredClone(state) });
+  async recall(
+    batchNo: string,
+    reason: string
+  ): Promise<ApiResult<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>> {
+    const res = await call<{ quarantined: number; packsQuarantined: number; message: string; state: StoreState }>(
+      "/api/recalls",
+      { method: "POST", body: JSON.stringify({ batchNo, reason }) }
+    );
+    if (res.ok && res.data) remember(res.data.state);
+    return res;
   },
 
   async register(batch: Batch): Promise<ApiResult<{ batch: Batch; state: StoreState }>> {
-    await delay(300);
-    const role = getRole();
-    if (role !== "pharmacist") return failure<{ batch: Batch; state: StoreState }>("Blocked. Only a Pharmacist can register a batch.");
-    const state = structuredClone(loadState());
-    const result = registerBatch(state, batch);
-    if (!result.ok) return failure<{ batch: Batch; state: StoreState }>(result.message);
-    saveState(state);
-    return success({ batch, state: structuredClone(state) });
+    const res = await call<{ batch: Batch; state: StoreState }>("/api/batches", {
+      method: "POST",
+      body: JSON.stringify({ batch }),
+    });
+    if (res.ok && res.data) remember(res.data.state);
+    return res;
   },
 
   async fefo(medicineId: string): Promise<ApiResult<Batch | null>> {
-    await delay(200);
-    const state = loadState();
-    return success(fefoSuggestion(state, medicineId));
+    return call<Batch | null>(`/api/fefo?medicineId=${encodeURIComponent(medicineId)}`);
   },
 
-  async resetDemo(): Promise<ApiResult<boolean>> {
-    await delay(200);
-    resetState();
-    return success(true);
+  async resetDemo(): Promise<ApiResult<{ reset: boolean; state: StoreState }>> {
+    const res = await call<{ reset: boolean; state: StoreState }>("/api/state/reset", { method: "POST" });
+    if (res.ok && res.data) remember(res.data.state);
+    return res;
+  },
+
+  async auditLog(q: string): Promise<ApiResult<AuditEntry[]>> {
+    return call<AuditEntry[]>(`/api/audit-log?q=${encodeURIComponent(q)}`);
   },
 };

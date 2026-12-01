@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/api";
-import { getRole } from "@/lib/auth";
 import { PHARMACY_NAME } from "@/lib/demo-data";
 import { formatDate, formatDateTime } from "@/lib/gs1";
 import { loadState, type StoreState } from "@/lib/store";
@@ -21,19 +20,21 @@ export default function AuditorPage() {
   const [serialQuery, setSerialQuery] = useState("");
 
   useEffect(() => {
-    const r = getRole();
-    setRole(r);
-    if (r !== "auditor") {
-      setLoading(false);
-      return;
-    }
-    api.getState().then((res) => {
-      if (res.ok && res.data) {
-        setState(res.data);
-        const first = res.data.batches.find((b) => b.status === "Active");
-        if (first) setRecallBatchNo(first.batchNo);
-      } else setLoadError(res.error || "Could not load demo data.");
-      setLoading(false);
+    api.getSession().then((session) => {
+      const r = session.ok && session.data ? session.data.role : null;
+      setRole(r);
+      if (r !== "auditor") {
+        setLoading(false);
+        return;
+      }
+      api.getState().then((res) => {
+        if (res.ok && res.data) {
+          setState(res.data);
+          const first = res.data.batches.find((b) => b.status === "Active");
+          if (first) setRecallBatchNo(first.batchNo);
+        } else setLoadError(res.error || "Could not load demo data.");
+        setLoading(false);
+      });
     });
   }, []);
 
@@ -179,7 +180,7 @@ export default function AuditorPage() {
               value={serialQuery}
               onChange={(e) => setSerialQuery(e.target.value)}
               placeholder="Search by serial, for example 9A8B7C6D5E4F, or batch PAN-2601"
-              className="min-w-72 flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 font-mono text-sm"
+              className="no-text-security min-w-72 flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 font-mono text-sm"
             />
             {serialQuery.trim() && (
               <button type="button" onClick={() => setSerialQuery("")} className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-semibold">Clear</button>

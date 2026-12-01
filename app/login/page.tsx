@@ -2,18 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getRole, setRole, type Role } from "@/lib/auth";
+import { api } from "@/lib/api";
+import type { Role } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
   const [activeRole, setActiveRole] = useState<Role | null>(null);
 
   useEffect(() => {
-    setActiveRole(getRole());
+    api.getSession().then((res) => {
+      if (res.ok && res.data) setActiveRole(res.data.role);
+    });
   }, []);
 
-  function signIn(role: "pharmacist" | "auditor") {
-    setRole(role);
+  async function signIn(role: "pharmacist" | "auditor") {
+    const res = await api.login(role);
+    if (!res.ok) return;
     router.push(role === "pharmacist" ? "/pharmacist" : "/auditor");
   }
 

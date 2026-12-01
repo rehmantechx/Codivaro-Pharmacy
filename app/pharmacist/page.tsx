@@ -5,7 +5,6 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import DataMatrix from "@/components/DataMatrix";
 import { api } from "@/lib/api";
-import { getRole } from "@/lib/auth";
 import { DEMO_STRINGS, MEDICINES, PHARMACY_NAME, type Batch } from "@/lib/demo-data";
 import { daysUntil, formatDate, isValidGtin, parseGs1, todayPKT } from "@/lib/gs1";
 import { loadState, type StoreState } from "@/lib/store";
@@ -31,16 +30,18 @@ export default function PharmacistPage() {
 
   useEffect(() => {
     setToday(todayPKT());
-    const r = getRole();
-    setRole(r);
-    if (r !== "pharmacist") {
-      setLoading(false);
-      return;
-    }
-    api.getState().then((res) => {
-      if (res.ok && res.data) setState(res.data);
-      else setLoadError(res.error || "Could not load demo data.");
-      setLoading(false);
+    api.getSession().then((session) => {
+      const r = session.ok && session.data ? session.data.role : null;
+      setRole(r);
+      if (r !== "pharmacist") {
+        setLoading(false);
+        return;
+      }
+      api.getState().then((res) => {
+        if (res.ok && res.data) setState(res.data);
+        else setLoadError(res.error || "Could not load demo data.");
+        setLoading(false);
+      });
     });
   }, []);
 
@@ -265,7 +266,7 @@ export default function PharmacistPage() {
                 </select>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">Batch number<input value={reg.batchNo} onChange={(e) => setReg({ ...reg, batchNo: e.target.value })} placeholder="PAN-2609" className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
+                <label className="block">Batch number<input type="text" autoComplete="off" value={reg.batchNo} onChange={(e) => setReg({ ...reg, batchNo: e.target.value })} placeholder="PAN-2609" className="no-text-security mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
                 <label className="block">Quantity<input type="number" min="1" value={reg.quantity} onChange={(e) => setReg({ ...reg, quantity: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
                 <label className="block">Expiry date<input type="date" value={reg.expiryDate} onChange={(e) => setReg({ ...reg, expiryDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
                 <label className="block">Manufacture date<input type="date" value={reg.manufactureDate} onChange={(e) => setReg({ ...reg, manufactureDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>

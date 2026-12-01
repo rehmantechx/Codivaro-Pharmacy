@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import DataMatrix from "@/components/DataMatrix";
 import { PHARMACY_NAME } from "@/lib/demo-data";
 import { daysUntil, formatDate, todayPKT } from "@/lib/gs1";
+import { api } from "@/lib/api";
 import { loadState, blockedSerialBreakdown, type StoreState } from "@/lib/store";
 
 const GS1_DEMO = "(01)89640001234560(17)261231(10)PAN-2503(21)D4E5F6A7B8C9";
@@ -51,7 +52,10 @@ export default function Home() {
     // todayPKT() reads the current time, so it runs in useEffect, not at
     // render, or the Next.js prerender blocks it.
     setToday(todayPKT());
-    setState(loadState());
+    api.getState().then((res) => {
+      if (res.ok && res.data) setState(res.data);
+      else setState(loadState());
+    });
     fetch("/api/health")
       .then((r) => r.json())
       .then((j) => setHealth({ livePostgres: !!j.livePostgres }))
@@ -200,7 +204,7 @@ export default function Home() {
                 <DataMatrix text={GS1_DEMO} label="GS1 DataMatrix" />
               </div>
               <dl className="grid flex-1 grid-cols-2 content-start gap-2 self-start text-sm">
-                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-[11px] font-semibold tabular-nums">89640001234560</dd></div>
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="pr-3 font-mono text-[11px] font-semibold tabular-nums">89640001234560</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiry (17)</dt><dd className="text-xs font-semibold">{fefoPack ? formatDate(new Date(fefoPack.expiryDate)) : "31 Dec 2026"}</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batch (10)</dt><dd className="font-mono text-xs font-semibold">PAN-2503</dd></div>
                 <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serial (21)</dt><dd className="font-mono text-xs font-semibold">D4E5F6A7B8C9</dd></div>

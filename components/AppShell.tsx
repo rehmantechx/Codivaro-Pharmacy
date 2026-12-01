@@ -3,17 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { clearRole, getRole, roleLabel, type Role } from "@/lib/auth";
+import { api } from "@/lib/api";
+import { roleLabel, type Role } from "@/lib/auth";
 
 function LogoMark() {
-  const cells = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]">
-      <span className="dm-grid" aria-hidden="true">
-        {cells.map((c, i) => (
-          <span key={i} className={c ? "on" : ""} />
-        ))}
-      </span>
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--lime)] font-display text-lg font-bold text-[var(--on-lime)]">
+      C
     </span>
   );
 }
@@ -54,7 +50,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setRoleState(getRole());
+    api.getSession().then((res) => { if (res.ok && res.data) setRoleState(res.data.role); });
   }, [pathname]);
 
   useEffect(() => {
@@ -139,8 +135,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => {
-                      clearRole();
-                      setRoleState(null);
+                      api.logout().then(() => setRoleState(null));
                       router.push("/login");
                     }}
                     className="font-semibold text-[var(--ink-soft)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
@@ -181,8 +176,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => {
-                clearRole();
-                setRoleState(null);
+                api.logout().then(() => setRoleState(null));
                 router.push("/login");
               }}
               className="rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold"

@@ -36,26 +36,28 @@ export default function DataMatrix({ text, label }: { text: string; label: strin
 
   if (failed) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
-        <p className="font-mono text-xs">
+      <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-3 text-center">
+        <p className="font-mono text-[10.5px] leading-relaxed break-all">
           {lines.map((l) => (
             <span key={l} className="block">{l}</span>
           ))}
         </p>
-        <p className="mt-1 text-xs text-slate-500">{label}, barcode preview unavailable, use the text above</p>
+        <p className="mt-1 text-xs text-[var(--muted)]">{label}, barcode preview unavailable, use the text above</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 text-center">
-      <canvas ref={canvasRef} className="mx-auto max-w-full" aria-label={`DataMatrix code for ${label}`} />
-      <p className="mt-2 font-mono text-[11px] text-slate-600">
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-3 text-center">
+      <div className="inline-block rounded-md bg-white p-2">
+        <canvas ref={canvasRef} className="mx-auto block w-[120px] max-w-full" style={{ height: "auto" }} aria-label={`DataMatrix code for ${label}`} />
+      </div>
+      <p className="mt-2 font-mono text-[10.5px] leading-relaxed break-all text-[var(--foreground)]">
         {lines.map((l) => (
           <span key={l} className="block">{l}</span>
         ))}
       </p>
-      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-xs text-[var(--muted)]">{label}</p>
     </div>
   );
 }

@@ -15,12 +15,32 @@ const GS1_DEMO = "(01)89640001234560(17)261231(10)PAN-2503(21)D4E5F6A7B8C9";
 // PioneerRx station workflow (a pack journeys through stations, exceptions stay visible in queues),
 // TraceLink serial event history (per-serial event history, event counts by action, search by lot and serial).
 const STATIONS = [
-  { n: "1", name: "Register", text: "Batch in, GTIN check digit validated, Exempt flagged." },
-  { n: "2", name: "Scan", text: "GS1 DataMatrix pasted at the counter, or a serial typed." },
-  { n: "3", name: "Verify", text: "GTIN, batch, recalled, duplicate, expiry, checked in order." },
-  { n: "4", name: "Dispense", text: "FEFO first, serial marked Used, audit entry written." },
-  { n: "5", name: "Audit", text: "Every event kept, newest first, nothing edited or deleted." },
+  { n: "1", name: "Register", text: "Batch in. GTIN validated. Exempt flagged." },
+  { n: "2", name: "Scan", text: "Paste the GS1 DataMatrix, or type a serial." },
+  { n: "3", name: "Verify", text: "GTIN, batch, recall, duplicate, expiry." },
+  { n: "4", name: "Dispense", text: "FEFO first. Serial marked Used." },
+  { n: "5", name: "Audit", text: "Every event kept, newest first." },
 ];
+
+// Audit pills show human labels, never raw database enum names.
+const ACTION_LABELS: Record<string, string> = {
+  BATCH_REGISTERED: "Registered",
+  DISPENSED: "Dispensed",
+  RECALL_RUN: "Recalled",
+  BLOCKED_DUPLICATE: "Duplicate Blocked",
+  BLOCKED_EXPIRED: "Expired Blocked",
+  BLOCKED_EXPIRY_MISMATCH: "Expiry Mismatch",
+  BLOCKED_FEFO: "FEFO Blocked",
+  BLOCKED_FORMAT: "Format Blocked",
+  BLOCKED_GTIN: "GTIN Blocked",
+  BLOCKED_MISMATCH: "Mismatch Blocked",
+  BLOCKED_OUT_OF_STOCK: "Out of Stock",
+  BLOCKED_RECALLED: "Recalled Blocked",
+  BLOCKED_UNKNOWN: "Unknown Blocked",
+};
+function humanActionLabel(action: string): string {
+  return ACTION_LABELS[action] ?? action.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 export default function Home() {
   const [state, setState] = useState<StoreState | null>(null);
@@ -44,7 +64,7 @@ export default function Home() {
   if (!state || !today) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-6xl animate-fade-up">
           <div className="h-10 w-64 animate-pulse rounded bg-[var(--line)]" />
           <p className="mt-4 text-sm text-[var(--muted)]">Loading overview...</p>
         </div>
@@ -75,8 +95,8 @@ export default function Home() {
   const expiryQueue = [...active].sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime()).slice(0, 5);
   const buckets = [
     { label: "Expired", count: batches.filter((b) => new Date(b.expiryDate) < today && b.status !== "Recalled").length, color: "var(--danger)" },
-    { label: "0-30 days", count: expiring30.length, color: "var(--amber)" },
-    { label: "31-90 days", count: expiring90.length, color: "#d9a441" },
+    { label: "0-30 days", count: expiring30.length, color: "#ea580c" },
+    { label: "31-90 days", count: expiring90.length, color: "#eab308" },
     { label: "91-180 days", count: active.filter((b) => { const d = daysUntil(new Date(b.expiryDate), today); return d > 90 && d <= 180; }).length, color: "var(--brand)" },
     { label: "Over 180 days", count: active.filter((b) => daysUntil(new Date(b.expiryDate), today) > 180).length, color: "#5b7a68" },
   ];
@@ -94,18 +114,13 @@ export default function Home() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-6xl animate-fade-up">
         {/* Page header, MarginGuard pattern: title, subtitle, actions right */}
-        <header className="flex flex-wrap items-start justify-between gap-4">
+        <header className="animate-fade-up flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[34px] font-bold leading-tight sm:text-[40px]">Overview</h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
               Dispensing, expiry risk, and blocked packs for {PHARMACY_NAME}. DRAP S.R.O. 963(I)/2026, PKT (UTC+5).
-            </p>
-            <p className="mt-2">
-              <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${health?.livePostgres ? "bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "bg-[var(--background)] text-[var(--muted)]"}`}>
-                {health?.livePostgres ? "Live Postgres" : "Demo Mode"}
-              </span>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -119,23 +134,23 @@ export default function Home() {
         </header>
 
         {/* Big numbers, serif display */}
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+        <section className="animate-fade-up mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" style={{ animationDelay: "60ms" }}>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none">{used.length}</p>
             <p className="mt-2 text-xs text-[var(--muted)]">of {serials.length} tracked serials, demo data</p>
           </div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Active batches</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none">{active.length}</p>
             <p className="mt-2 text-xs text-[var(--muted)]">{batches.length} batches registered in total</p>
           </div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiring in 30 days</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none text-[var(--amber)]">{expiring30.length}</p>
             <p className="mt-2 text-xs text-[var(--muted)]">{expiring90.length} more in 31-90 days</p>
           </div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials blocked</p>
             <p className="font-display mt-1 text-[42px] font-bold leading-none text-[var(--danger)]">{blocked.blocked}</p>
             <p className="mt-2 text-xs text-[var(--muted)]">{blockedParts.length > 0 ? blockedParts.join(", ") : "none"}</p>
@@ -143,15 +158,15 @@ export default function Home() {
         </section>
 
         {/* Expiry chart + counter card */}
-        <section className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+        <section className="animate-fade-up mt-6 grid gap-4 lg:grid-cols-2" style={{ animationDelay: "120ms" }}>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <h2 className="text-base font-bold">Expiry risk by bucket</h2>
-            <p className="mt-0.5 text-xs text-[var(--muted)]">Batches by days to expiry, {nonRecalled.length} non-recalled batches. Expired and recalled are never suggested for FEFO.</p>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">Batches by days to expiry. Expired and recalled are never suggested.</p>
             <div className="mt-5 space-y-3">
               {buckets.map((b) => (
                 <div key={b.label} className="flex items-center gap-3 text-sm">
                   <span className="w-24 shrink-0 text-xs font-medium text-[var(--muted)]">{b.label}</span>
-                  <span className="h-5 flex-1 rounded-sm bg-[var(--background)]">
+                  <span className="h-5 flex-1 rounded-sm bg-[var(--line)]">
                     <span className="block h-5 rounded-sm" style={{ width: `${(b.count / maxBucket) * 100}%`, background: b.color }} />
                   </span>
                   <span className="w-6 text-right font-mono text-xs font-bold">{b.count}</span>
@@ -161,45 +176,45 @@ export default function Home() {
             <h3 className="mt-6 text-sm font-bold">Serial events, audit log</h3>
             <div className="mt-2 flex flex-wrap gap-2 text-xs">
               {eventCounts.map((e) => (
-                <span key={e.action} className="rounded-full border border-[var(--line)] bg-[var(--background)] px-3 py-1 font-mono font-semibold">
-                  {e.action}: {e.count}
+                <span key={e.action} className="rounded-full border border-[var(--line)] bg-[var(--background)] px-3 py-1 font-semibold">
+                  {humanActionLabel(e.action)}: {e.count}
                 </span>
               ))}
-              <span className="rounded-full border border-[var(--line)] bg-[var(--background)] px-3 py-1 font-mono font-semibold">Total: {audit.length}</span>
+              <span className="rounded-full border border-[var(--line)] bg-[var(--background)] px-3 py-1 font-semibold">Total: {audit.length}</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Counter, live demo</p>
                 <h2 className="mt-1 text-lg font-bold">Panadol Extra 500mg</h2>
                 <p className="text-xs text-[var(--muted)]">Batch PAN-2503, Haleon, Exempt, FEFO first</p>
               </div>
-              <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--brand)]">DISPENSED</span>
+              <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-bold text-[var(--on-brand-soft)]">DISPENSED</span>
             </div>
-            <div className="mt-4 flex gap-4">
-              <div className="w-32 shrink-0">
+            <div className="mt-4 grid grid-cols-[176px_1fr] items-start gap-4">
+              <div className="min-w-0">
                 <DataMatrix text={GS1_DEMO} label="GS1 DataMatrix, pack PAN-2503" />
               </div>
-              <dl className="grid flex-1 grid-cols-2 gap-2 text-sm">
-                <div className="rounded-lg bg-[var(--background)] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-xs font-semibold">89640001234560</dd></div>
-                <div className="rounded-lg bg-[var(--background)] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiry (17)</dt><dd className="text-xs font-semibold">{fefoPack ? formatDate(new Date(fefoPack.expiryDate)) : "31 Dec 2026"}</dd></div>
-                <div className="rounded-lg bg-[var(--background)] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batch (10)</dt><dd className="font-mono text-xs font-semibold">PAN-2503</dd></div>
-                <div className="rounded-lg bg-[var(--background)] p-2.5"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serial (21)</dt><dd className="font-mono text-xs font-semibold">D4E5F6A7B8C9</dd></div>
+              <dl className="grid flex-1 grid-cols-2 content-start gap-2 self-start text-sm">
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</dt><dd className="font-mono text-xs font-semibold">89640001234560</dd></div>
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiry (17)</dt><dd className="text-xs font-semibold">{fefoPack ? formatDate(new Date(fefoPack.expiryDate)) : "31 Dec 2026"}</dd></div>
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batch (10)</dt><dd className="font-mono text-xs font-semibold">PAN-2503</dd></div>
+                <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serial (21)</dt><dd className="font-mono text-xs font-semibold">D4E5F6A7B8C9</dd></div>
               </dl>
             </div>
-            <p className="mt-4 rounded-lg bg-[var(--brand-soft)] px-3 py-2.5 text-sm text-[var(--on-brand-soft)]">Verified, GTIN check digit passed. FEFO first, earliest expiry in stock. Exempt batch, manufactured before 9 Oct 2026, legal to dispense. Serial marked Used, audit entry written.</p>
+            <p className="mt-4 rounded-lg bg-[var(--brand-soft)] px-3 py-2.5 text-sm text-[var(--on-brand-soft)]">Verified. GTIN check digit passed. FEFO first. Exempt batch, legal to dispense.</p>
           </div>
         </section>
 
         {/* Station workflow, PioneerRx pattern: a pack journeys through stations */}
-        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+        <section className="animate-fade-up mt-6 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5" style={{ animationDelay: "180ms" }}>
           <h2 className="text-base font-bold">Counter stations, one pack, start to finish</h2>
           <ol className="mt-4 grid gap-4 md:grid-cols-5">
             {STATIONS.map((s, i) => (
               <li key={s.n} className="border-t-2 border-[var(--brand)] pt-3">
-                <p className="font-mono text-xs font-bold text-[var(--brand)]">{s.n}{i < STATIONS.length - 1 ? " →" : ""}</p>
+                <p className="font-mono text-xs font-bold text-[var(--link)]">{s.n}{i < STATIONS.length - 1 ? " →" : ""}</p>
                 <h3 className="mt-1.5 text-sm font-bold">{s.name}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{s.text}</p>
               </li>
@@ -208,10 +223,10 @@ export default function Home() {
         </section>
 
         {/* Queues, PioneerRx pattern: exceptions stay visible in queues */}
-        <section className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+        <section className="animate-fade-up mt-6 grid gap-4 lg:grid-cols-2" style={{ animationDelay: "240ms" }}>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <h2 className="text-base font-bold">Expiry queue, priority</h2>
-            <p className="mt-0.5 text-xs text-[var(--muted)]">Active batches, earliest expiry first. This is the FEFO order.</p>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">Active batches, earliest expiry first.</p>
             <table className="mt-3 w-full text-left text-[13px]">
               <thead><tr className="border-b border-[var(--line)] text-[11px] uppercase tracking-wider text-[var(--muted)]"><th className="py-2 pr-2">Batch</th><th className="py-2 pr-2">Medicine</th><th className="py-2 pr-2 text-right">Left</th><th className="py-2 text-right">Days</th></tr></thead>
               <tbody>
@@ -226,9 +241,9 @@ export default function Home() {
               </tbody>
             </table>
           </div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
             <h2 className="text-base font-bold">Blocked queue</h2>
-            <p className="mt-0.5 text-xs text-[var(--muted)]">Serials that must never dispense. Quarantined, expired, or recalled.</p>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">Serials that must never dispense.</p>
             {blockedSerials.length === 0 ? (
               <p className="mt-3 text-sm text-[var(--muted)]">No blocked serials.</p>
             ) : (
@@ -253,33 +268,31 @@ export default function Home() {
         </section>
 
         {/* Why pharmacy-side + roles */}
-        <section className="mt-4 grid gap-4 lg:grid-cols-5">
+        <section className="animate-fade-up mt-6 grid gap-4 lg:grid-cols-5" style={{ animationDelay: "300ms" }}>
           <div className="rounded-xl bg-[var(--panel)] p-5 text-white sm:p-6 lg:col-span-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lime)]">Why pharmacy-side, not another consumer scan</p>
             <h2 className="font-display mt-2 text-[22px] font-bold leading-snug">The check has to happen before dispensing, not after purchase.</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#d8d3c5]">
-              The Government of Pakistan launched the Mehfooz Dawa consumer app on 26 November 2026,
-              with verification through drugtrace.dra.gov.pk. That serves the consumer after purchase.
-              Codivaro Pharmacy serves the pharmacist at the counter, before dispensing, with duplicate
-              blocking, FEFO, recall quarantine, and an immutable audit log. No live DRAP connection
-              is claimed. The registry here is demo and seeded data, mirroring the DRAP GS1 format.
+              Mehfooz Dawa verifies medicine after purchase. Codivaro checks it before
+              dispensing: duplicate blocking, FEFO, recall quarantine, and an immutable audit log.
+              No live DRAP connection is claimed. The registry is seeded demo data in the DRAP GS1 format.
             </p>
             <p className="mt-3 text-xs leading-relaxed text-[#d8d3c5]">
-              Regulation: DRAP S.R.O. 963(I)/2026, dated 9 June 2026, mandatory from 9 October 2026.
-              GS1 DataMatrix: (01) GTIN, (17) expiry, (10) batch, (21) serial.
-              Pre-9 October 2026 batches are Exempt and remain legal, shown as Exempt, never as fake.
+              DRAP S.R.O. 963(I)/2026, mandatory from 9 Oct 2026.
+              GS1: (01) GTIN, (17) expiry, (10) batch, (21) serial.
+              Pre-9 Oct 2026 batches are Exempt.
             </p>
           </div>
           <div className="grid gap-4 lg:col-span-2">
-            <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+            <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
               <h2 className="font-bold">Pharmacist</h2>
-              <p className="mt-1 text-sm text-[var(--muted)]">Register batches, scan and dispense packs, view expiry risk and FEFO suggestions.</p>
-              <Link href="/login" className="mt-3 inline-block font-semibold text-[var(--brand)] underline">Sign in as Demo Pharmacist</Link>
+              <p className="mt-1 text-sm text-[var(--muted)]">Register, scan, dispense. Expiry risk and FEFO.</p>
+              <Link href="/login" className="mt-3 inline-block font-semibold text-[var(--link)] underline">Sign in as Demo Pharmacist</Link>
             </div>
-            <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5">
+            <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5">
               <h2 className="font-bold">Medical Auditor</h2>
-              <p className="mt-1 text-sm text-[var(--muted)]">Read the immutable audit log, run a batch recall, view quarantine and expiry risk.</p>
-              <Link href="/login" className="mt-3 inline-block font-semibold text-[var(--brand)] underline">Sign in as Demo Auditor</Link>
+              <p className="mt-1 text-sm text-[var(--muted)]">Audit log, batch recall, quarantine list.</p>
+              <Link href="/login" className="mt-3 inline-block font-semibold text-[var(--link)] underline">Sign in as Demo Auditor</Link>
             </div>
           </div>
         </section>

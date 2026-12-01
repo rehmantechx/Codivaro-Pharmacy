@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #f3f0e8;
   --foreground: #16161a;
   --paper: #f3f0e8;
@@ -15,6 +16,7 @@
   --lime-dark: #a8d92e;
   --on-lime: #16161a;
   --brand: #1e4d2b;
+  --link: #1e4d2b;
   --brand-soft: #e4efe3;
   --on-brand-soft: #1e4d2b;
   --panel: #16161a;
@@ -30,6 +32,7 @@
 
 /* Dark theme. Same brand, same lime, same green; surfaces and text flip warm-dark. */
 .dark {
+  color-scheme: dark;
   --background: #171512;
   --foreground: #f2f0e8;
   --paper: #171512;
@@ -44,8 +47,9 @@
   --lime-dark: #a8d92e;
   --on-lime: #16161a;
   --brand: #2e7d43;
+  --link: #86efac;
   --brand-soft: #1c2f22;
-  --on-brand-soft: #8fd3a5;
+  --on-brand-soft: #86efac;
   --panel: #100f0d;
   --success-border: #2a4a33;
   --danger: #f97066;
@@ -100,4 +104,14 @@ h1, h2 {
 }
 .dm-grid span.on {
   background: #ffffff;
+}
+
+/* Animations: subtle fade-up on mount, smooth theme switching. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-up { animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  body, aside, main { transition: background-color 0.25s ease, border-color 0.25s ease; }
 }

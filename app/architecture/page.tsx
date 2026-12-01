@@ -15,7 +15,7 @@ const endpoints = [
   { method: "POST", path: "/api/recall", purpose: "Recall a batch, quarantine its serials", auth: "Auditor only" },
   { method: "GET", path: "/api/quarantine", purpose: "List quarantined serials and batches", auth: "Auditor only" },
   { method: "GET", path: "/api/audit-log", purpose: "Immutable audit log, newest first", auth: "Auditor, pharmacist sees own only" },
-  { method: "GET", path: "/api/expiry-risk", purpose: "Expiring in 30, 60, 90 days, value at risk", auth: "Pharmacist, Auditor" },
+  { method: "GET", path: "/api/expiry-risk", purpose: "Expiring in 30, 60, 90 days", auth: "Pharmacist, Auditor" },
 ];
 
 const tables = [
@@ -27,9 +27,29 @@ const tables = [
   { name: "audit_log", columns: "id, actor_id, actor_role, action, serial, batch_no, reason, created_at", note: "Append-only, no UPDATE, no DELETE." },
 ];
 
+const CANVAS_FILTERS: Record<string, string[]> = {
+  all: ["counter", "gs1", "api", "auth", "postgres", "audit"],
+  fefo: ["gs1", "api", "postgres"],
+  recall: ["auth", "postgres", "audit"],
+  audit: ["audit"],
+};
+
+function FlowBox({ id, eyebrow, name, filter }: { id: string; eyebrow: string; name: string; filter: string }) {
+  const highlight = filter === "all" ? id === "api" : (CANVAS_FILTERS[filter] || []).includes(id);
+  const dim = filter !== "all" && !(CANVAS_FILTERS[filter] || []).includes(id);
+  return (
+    <div className={`flex-1 rounded-xl border bg-[var(--card)] p-4 transition-opacity ${highlight ? "border-[var(--brand)] ring-1 ring-[var(--brand)]" : "border-[var(--line)]"} ${dim ? "opacity-40" : ""}`}>
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--muted)]">{eyebrow}</p>
+      <p className="mt-1 font-bold">{name}</p>
+    </div>
+  );
+}
+
 export default function ArchitecturePage() {
   const [health, setHealth] = useState<Record<string, unknown> | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [tab, setTab] = useState("system");
+  const [canvasFilter, setCanvasFilter] = useState("all");
 
   useEffect(() => {
     const started = performance.now();
@@ -47,8 +67,8 @@ export default function ArchitecturePage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand)]">Day 1, P2, Architecture and Security</p>
+      <div className="mx-auto max-w-6xl animate-fade-up">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--link)]">Day 1, P2, Architecture and Security</p>
         <h1 className="mt-2 font-display text-[34px] font-bold sm:text-[40px]">Architecture, stack, and API flow</h1>
         <p className="mt-3 max-w-3xl text-[var(--muted)]">
           Codivaro Pharmacy is a pharmacy-side dispensing hub for DRAP S.R.O. 963(I)/2026.
@@ -57,9 +77,57 @@ export default function ArchitecturePage() {
           ARCHITECTURE.md in the repository.
         </p>
 
-        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
+        <div className="mt-6 flex gap-1 border-b border-[var(--line)] text-sm font-semibold" role="tablist">
+          {([["system", "System map", "system-map"], ["api", "API explorer", "api-explorer"], ["data", "Data model", "data-model"], ["security", "Security", "security"]] as const).map(([key, label, id]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key}
+              onClick={() => { setTab(key); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}
+              className={tab === key ? "-mb-px border-b-2 border-[var(--brand)] px-3 py-2 text-[var(--link)]" : "-mb-px border-b-2 border-transparent px-3 py-2 text-[var(--muted)] hover:text-[var(--foreground)]"}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <section id="system-map" className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "40ms" }}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[var(--muted)]">Request lifecycle</p>
+              <h2 className="mt-1 text-lg font-bold">Workflow canvas</h2>
+            </div>
+            <a href="/pharmacist" className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm font-semibold">Open the counter</a>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {([["all", "Dispense"], ["fefo", "FEFO block"], ["recall", "Recall"], ["audit", "Audit"]] as const).map(([key, label]) => (
+              <button key={key} type="button" onClick={() => setCanvasFilter(key)}
+                className={canvasFilter === key ? "rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-bold text-[var(--on-lime)]" : "rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold text-[var(--muted)]"}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <div className="min-w-[720px] rounded-xl border border-[var(--line)] p-5" style={{ backgroundImage: "radial-gradient(var(--line) 1px, transparent 1px)", backgroundSize: "16px 16px" }}>
+              <div className="flex items-stretch gap-2">
+                <FlowBox id="counter" eyebrow="Presentation" name="Counter form" filter={canvasFilter} />
+                <span className="self-center text-[var(--muted)]">→</span>
+                <FlowBox id="gs1" eyebrow="Parser" name="GS1 parser" filter={canvasFilter} />
+                <span className="self-center text-[var(--muted)]">→</span>
+                <FlowBox id="api" eyebrow="Client middleware" name="API client" filter={canvasFilter} />
+              </div>
+              <div className="flex justify-end py-1 pr-2"><span className="text-[var(--muted)]">↓</span></div>
+              <div className="flex items-stretch gap-2">
+                <FlowBox id="audit" eyebrow="Outcome" name="Audit event" filter={canvasFilter} />
+                <span className="self-center text-[var(--muted)]">←</span>
+                <FlowBox id="postgres" eyebrow="Domain service" name="Dispense function" filter={canvasFilter} />
+                <span className="self-center text-[var(--muted)]">←</span>
+                <FlowBox id="auth" eyebrow="Authentication" name="Authorize role" filter={canvasFilter} />
+              </div>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-[var(--muted)]">One pack, start to finish. The API client is the frontend middleware, lib/api.ts, so Day 1 works with no backend.</p>
+        </section>
+
+        <section className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "60ms" }}>
           <h2 className="text-lg font-bold">Live backend status, GET /api/health</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Fetched live from this deployment when the page loads. Day 1 is honest demo status, Day 2 shows the live Neon connection here.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Day 1 is honest demo status. Day 2 shows the live Neon connection.</p>
           {!health ? (
             <p className="mt-4 text-sm text-[var(--muted)]">Checking /api/health...</p>
           ) : (
@@ -78,19 +146,19 @@ export default function ArchitecturePage() {
           )}
         </section>
 
-        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
+        <section className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "120ms" }}>
           <h2 className="text-lg font-bold">System flow</h2>
           <ol className="mt-4 space-y-2 text-sm text-[var(--ink-soft)]">
             <li><span className="font-semibold">1. Browser, Next.js:</span> pharmacist pastes a GS1 string at the counter.</li>
             <li><span className="font-semibold">2. GS1 parser, lib/gs1.ts:</span> reads (01) GTIN, (17) expiry, (10) batch, (21) serial, validates the GTIN check digit.</li>
             <li><span className="font-semibold">3. API client, lib/api.ts:</span> request interceptor adds the demo role, response interceptor maps success and failure to one result shape.</li>
             <li><span className="font-semibold">4. Day 2 Route Handler:</span> validates the payload again and checks the role claim from Neon Auth.</li>
-            <li><span className="font-semibold">5. Postgres function:</span> locks the serial row, checks recalled, duplicate, expired, FEFO, serial-batch and GTIN match, scanned expiry match, and stock, all in one transaction, then marks the serial Used and writes the audit log.</li>
+            <li><span className="font-semibold">5. Postgres function:</span> locks the serial row, runs every check in one transaction, then marks the serial Used and writes the audit log.</li>
             <li><span className="font-semibold">6. Counter:</span> shows DISPENSED, or BLOCKED with the exact reason.</li>
           </ol>
         </section>
 
-        <section className="mt-8 grid gap-4 md:grid-cols-3">
+        <section className="animate-fade-up mt-8 grid gap-4 md:grid-cols-3" style={{ animationDelay: "200ms" }}>
           <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
             <h2 className="font-bold">Frontend</h2>
             <p className="mt-2 text-sm text-[var(--muted)]">Next.js 16, App Router, TypeScript, React 19, Tailwind CSS 4. Responsive desktop and mobile.</p>
@@ -105,7 +173,7 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
+        <section id="api-explorer" className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "180ms" }}>
           <h2 className="text-lg font-bold">API endpoints</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">Day 1 endpoints run through the frontend API client against demo data. Day 2 moves the same endpoints to Next.js Route Handlers backed by Neon.</p>
           <div className="mt-4 overflow-x-auto">
@@ -132,29 +200,29 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
+        <section id="security" className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "240ms" }}>
           <h2 className="text-lg font-bold">Security boundaries</h2>
           <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
             <div>
               <h3 className="font-semibold">Environment isolation</h3>
-              <p className="mt-1 text-[var(--muted)]">Secrets live only in .env.local, never committed. .gitignore covers .env files and allows only .env.example, which holds placeholders. DATABASE_URL never reaches the browser.</p>
+              <p className="mt-1 text-[var(--muted)]">Secrets live only in .env.local, never committed. DATABASE_URL never reaches the browser.</p>
             </div>
             <div>
               <h3 className="font-semibold">Auth guards</h3>
-              <p className="mt-1 text-[var(--muted)]">Day 1 demo roles with route guards. Day 2 Neon Auth, JWT role claim checked on every Route Handler request. The frontend guard is a second layer, never the only layer.</p>
+              <p className="mt-1 text-[var(--muted)]">Day 1 demo roles with route guards. Day 2 Neon Auth, JWT role claim checked on every request.</p>
             </div>
             <div>
               <h3 className="font-semibold">Row-Level Security, Day 2</h3>
-              <p className="mt-1 text-[var(--muted)]">Pharmacist reads medicines and batches, inserts batches, dispenses through the dispense function only. Auditor reads the audit log and quarantine, inserts recalls only. No role can UPDATE or DELETE the audit log.</p>
+              <p className="mt-1 text-[var(--muted)]">Pharmacist dispenses through the dispense function only. Auditor recalls only. No role can UPDATE or DELETE the audit log.</p>
             </div>
             <div>
               <h3 className="font-semibold">Server-side rules</h3>
-              <p className="mt-1 text-[var(--muted)]">FEFO, serial uniqueness, duplicate, expired, and recalled checks run in a Postgres transaction with a row lock. Client-side validation is a user experience aid, never a security boundary.</p>
+              <p className="mt-1 text-[var(--muted)]">FEFO, duplicate, expired, and recalled checks run in a Postgres transaction with a row lock. Client-side validation is never a security boundary.</p>
             </div>
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
+        <section id="data-model" className="animate-fade-up mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6" style={{ animationDelay: "300ms" }}>
           <h2 className="text-lg font-bold">Data model</h2>
           <div className="mt-4 space-y-3">
             {tables.map((t) => (
@@ -167,7 +235,7 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[var(--success-border)] bg-[var(--brand-soft)] p-6">
+        <section className="animate-fade-up mt-8 rounded-xl border border-[var(--success-border)] bg-[var(--brand-soft)] p-6" style={{ animationDelay: "340ms" }}>
           <h2 className="text-lg font-bold">Regulatory note</h2>
           <p className="mt-2 text-sm text-[var(--ink-soft)]">
             DRAP S.R.O. 963(I)/2026, dated 9 June 2026, mandatory from 9 October 2026.
@@ -177,9 +245,9 @@ export default function ArchitecturePage() {
             The Government consumer app is Mehfooz Dawa, drugtrace.dra.gov.pk, a separate consumer product.
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/" className="font-semibold text-[var(--brand)] underline">Back to home</Link>
+            <Link href="/" className="font-semibold text-[var(--link)] underline">Back to home</Link>
             {" | "}
-            <Link href="/login" className="font-semibold text-[var(--brand)] underline">Open the demo login</Link>
+            <Link href="/login" className="font-semibold text-[var(--link)] underline">Open the demo login</Link>
           </p>
         </section>
       </div>

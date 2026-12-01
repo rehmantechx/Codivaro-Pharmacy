@@ -114,7 +114,7 @@ The unique constraint on `serial` is the duplicate block. A second dispense of t
 | id | uuid, primary key | Server generated |
 | actor_id | uuid, references users | Who acted, or demo role on Day 1 |
 | actor_role | text | Pharmacist or Medical Auditor |
-| action | text | BATCH_REGISTERED, DISPENSED, BLOCKED_DUPLICATE, BLOCKED_EXPIRED, BLOCKED_RECALLED, RECALL_RUN, QUARANTINED |
+| action | text | BATCH_REGISTERED, DISPENSED, RECALL_RUN, BLOCKED_DUPLICATE, BLOCKED_EXPIRED, BLOCKED_EXPIRY_MISMATCH, BLOCKED_FEFO, BLOCKED_FORMAT, BLOCKED_GTIN, BLOCKED_MISMATCH, BLOCKED_OUT_OF_STOCK, BLOCKED_RECALLED, BLOCKED_UNKNOWN |
 | serial | text, nullable | Serial involved, if any |
 | batch_no | text, nullable | Batch involved, if any |
 | reason | text | Exact reason, for example DUPLICATE, EXPIRED, RECALLED |
@@ -137,7 +137,7 @@ Day 1 endpoints are implemented by the frontend API client, `lib/api.ts`, agains
 | POST /api/recall | Recall a batch | Auditor only | Quarantine every remaining serial and every remaining pack in the batch in one transaction, set quantity_remaining to 0, list already-dispensed serials for trace, write audit log |
 | GET /api/quarantine | List quarantined serials and batches | Auditor only | RLS, auditor only |
 | GET /api/audit-log | List audit entries, newest first | Auditor only, Pharmacist sees own dispenses only | RLS, auditor reads all, pharmacist reads own actions only, no UPDATE, no DELETE |
-| GET /api/expiry-risk | Expiring in 30, 60, 90 days, value at risk | Pharmacist, Auditor | Computed server-side from batch expiry and remaining quantity |
+| GET /api/expiry-risk | Expiring in 30, 60, 90 days | Pharmacist, Auditor | Computed server-side from batch expiry and remaining quantity |
 
 Every POST endpoint validates its input on the server on Day 2, even if the frontend already validated it. Client-side validation is a user experience aid, never a security boundary.
 

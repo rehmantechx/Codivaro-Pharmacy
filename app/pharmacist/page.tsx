@@ -118,7 +118,7 @@ export default function PharmacistPage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-6xl animate-fade-up">
           <div className="h-8 w-64 animate-pulse rounded bg-[var(--line)]" />
           <p className="mt-4 text-sm text-[var(--muted)]">Loading pharmacist dashboard...</p>
         </div>
@@ -129,9 +129,9 @@ export default function PharmacistPage() {
   if (role !== "pharmacist") {
     return (
       <AppShell>
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-3xl animate-fade-up">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">Sign in required. Choose a role to access this workbench. This page is for a Pharmacist only.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">{role ? "Wrong role: This page is for a Pharmacist only." : "Sign in required. Choose a role to access this workbench."}</p>
           <Link href="/login" className="mt-4 inline-block rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
         </div>
       </AppShell>
@@ -141,7 +141,7 @@ export default function PharmacistPage() {
   if (loadError || !state) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-3xl animate-fade-up">
           <h1 className="font-display text-[34px] font-bold">Could not load the dashboard</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">{loadError || "Demo data did not load."}</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Retry</button>
@@ -152,11 +152,11 @@ export default function PharmacistPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <header className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mx-auto max-w-6xl animate-fade-up">
+        <header className="animate-fade-up flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[34px] font-bold leading-tight sm:text-[40px]">Pharmacist dashboard</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">{PHARMACY_NAME}, Demo Data. Station {station + 1} of 5: {STATIONS[station]}.</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">Station {station + 1} of 5: {STATIONS[station]}.</p>
           </div>
           <button
             type="button"
@@ -176,13 +176,13 @@ export default function PharmacistPage() {
           ))}
         </ol>
 
-        <section className="mt-5 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{state.batches.filter((b) => b.status === "Active").length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Active batches</p></div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[var(--muted)]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batches expiring soon</p></div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{usedCount}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed in demo</p></div>
+        <section className="animate-fade-up mt-5 grid gap-4 sm:grid-cols-3" style={{ animationDelay: "60ms" }}>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{state.batches.filter((b) => b.status === "Active").length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Active batches</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[var(--muted)]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batches expiring soon</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{usedCount}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed in demo</p></div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
+        <section className="animate-fade-up mt-6 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6" style={{ animationDelay: "120ms" }}>
           <h2 className="text-lg font-bold">Dispensing counter</h2>
           <p className="mt-0.5 text-sm text-[var(--muted)]">Paste a GS1 DataMatrix string, or type a serial. Manual entry is always available if camera scanning fails.</p>
           <label className="mt-4 block text-sm font-semibold" htmlFor="gs1">GS1 string</label>
@@ -209,7 +209,7 @@ export default function PharmacistPage() {
             {busy ? "Checking..." : "Verify and dispense"}
           </button>
           {result && (
-            <div className={`mt-4 rounded-lg border p-4 ${result.ok ? "border-[var(--success-border)] bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
+            <div className={`mt-4 animate-fade-up rounded-lg border p-4 ${result.ok ? "border-[var(--success-border)] bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
               <p className="font-bold">{result.ok ? "DISPENSED" : `BLOCKED, ${result.code || "check failed"}`}</p>
               <p className="mt-1 text-sm">{result.message}</p>
             </div>
@@ -233,10 +233,10 @@ export default function PharmacistPage() {
           )}
         </section>
 
-        <section className="mt-4 grid gap-4 lg:grid-cols-2">
+        <section className="animate-fade-up mt-6 grid items-start gap-4 lg:grid-cols-2" style={{ animationDelay: "150ms" }}>
           <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">FEFO suggestion</h2>
-            <p className="mt-0.5 text-sm text-[var(--muted)]">Earliest-expiring eligible batch first. Expired, recalled, and quarantined batches are never suggested.</p>
+            <p className="mt-0.5 text-sm text-[var(--muted)]">Earliest-expiring eligible batch first.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <select value={fefoMedicine} onChange={(e) => setFefoMedicine(e.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm">
                 {MEDICINES.map((m) => <option key={m.id} value={m.id}>{m.name}, {m.strength}</option>)}
@@ -270,21 +270,21 @@ export default function PharmacistPage() {
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
+        <section className="animate-fade-up mt-6 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6" style={{ animationDelay: "180ms" }}>
           <h2 className="text-lg font-bold">Batch registry</h2>
           {state.batches.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--muted)]">No batches registered yet. Register a batch above.</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-[13px]">
-                <thead><tr className="border-b border-[var(--line)] text-[11px] uppercase tracking-wider text-[var(--muted)]"><th className="py-2 pr-3">Medicine</th><th className="py-2 pr-3">Batch</th><th className="py-2 pr-3">Expiry</th><th className="py-2 pr-3 text-right">Left</th><th className="py-2 pr-3">Status</th><th className="py-2">Supplier</th></tr></thead>
+                <thead><tr className="border-b border-[var(--line)] text-[11px] uppercase tracking-wider text-[var(--muted)]"><th className="py-2 pr-3">Medicine</th><th className="py-2 pr-3">Batch</th><th className="py-2 pr-3">Expiry</th><th className="py-2 pr-6 text-right">Left</th><th className="py-2 pr-3">Status</th><th className="py-2">Supplier</th></tr></thead>
                 <tbody>
                   {state.batches.map((b) => (
                     <tr key={b.id} className="border-b border-[var(--row-line)]">
                       <td className="py-2 pr-3 font-semibold">{b.medicineName}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{b.batchNo}{b.exempt ? " (Exempt)" : ""}</td>
                       <td className="py-2 pr-3">{formatDate(new Date(b.expiryDate))}{today ? ` (${daysUntil(new Date(b.expiryDate), today)} days)` : ""}</td>
-                      <td className="py-2 pr-3 text-right font-mono">{b.remaining} / {b.quantity}</td>
+                      <td className="py-2 pr-6 text-right font-mono">{b.remaining} / {b.quantity}</td>
                       <td className="py-2 pr-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.status === "Active" ? "bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "bg-[var(--danger-soft)] text-[var(--danger)]"}`}>{b.status}</span></td>
                       <td className="py-2">{b.supplier}</td>
                     </tr>

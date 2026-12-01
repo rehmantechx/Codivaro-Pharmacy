@@ -58,7 +58,7 @@ export default function AuditorPage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="mx-auto max-w-6xl animate-fade-up">
           <div className="h-8 w-64 animate-pulse rounded bg-[var(--line)]" />
           <p className="mt-4 text-sm text-[var(--muted)]">Loading auditor dashboard...</p>
         </div>
@@ -69,9 +69,9 @@ export default function AuditorPage() {
   if (role !== "auditor") {
     return (
       <AppShell>
-        <div className="mx-auto max-w-3xl px-4 py-12">
+        <div className="mx-auto max-w-3xl animate-fade-up">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-[var(--muted)]">Sign in required. Choose a role to access this workbench. This page is for a Medical Auditor only.</p>
+          <p className="mt-2 text-[var(--muted)]">{role ? "Wrong role: This page is for a Medical Auditor only." : "Sign in required. Choose a role to access this workbench."}</p>
           <Link href="/login" className="mt-4 inline-block rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
         </div>
       </AppShell>
@@ -81,7 +81,7 @@ export default function AuditorPage() {
   if (loadError || !state) {
     return (
       <AppShell>
-        <div className="mx-auto max-w-3xl px-4 py-12">
+        <div className="mx-auto max-w-3xl animate-fade-up">
           <h1 className="font-display text-[34px] font-bold">Could not load the dashboard</h1>
           <p className="mt-2 text-[var(--muted)]">{loadError || "Demo data did not load."}</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Retry</button>
@@ -95,30 +95,30 @@ export default function AuditorPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mx-auto max-w-6xl animate-fade-up">
         <h1 className="font-display text-[34px] font-bold">Medical Auditor dashboard</h1>
-        <p className="mt-1 text-[var(--muted)]">{PHARMACY_NAME}, Demo Data. Read-only except recall. Audit log cannot be edited or deleted.</p>
+        <p className="mt-1 text-[var(--muted)]">Read-only except recall. The audit log cannot be edited or deleted.</p>
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{state.audit.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Audit entries</p></div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{quarantined.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Quarantined serials</p></div>
-          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{dispensed.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed</p></div>
+        <section className="animate-fade-up mt-6 grid gap-4 sm:grid-cols-3" style={{ animationDelay: "60ms" }}>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{state.audit.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Audit entries</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{quarantined.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Quarantined serials</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 transition-transform hover:-translate-y-0.5"><p className="font-display text-[36px] font-bold leading-none">{dispensed.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed</p></div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
+        <section className="animate-fade-up mt-6 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6" style={{ animationDelay: "120ms" }}>
           <h2 className="text-lg font-bold">Run a batch recall</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">One action quarantines the whole batch, every remaining serial and every remaining pack. Already dispensed serials are listed below for patient trace.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">One action quarantines the whole batch.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <select value={recallBatchNo} onChange={(e) => setRecallBatchNo(e.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm">
               {state.batches.map((b) => <option key={b.id} value={b.batchNo}>{b.batchNo}, {b.medicineName}, {b.status}</option>)}
             </select>
             <input value={recallReason} onChange={(e) => setRecallReason(e.target.value)} placeholder="Recall reason, for example quality complaint" className="min-w-64 flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm" />
-            <button type="button" onClick={runRecall} disabled={busy} className="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Running..." : "Recall batch"}</button>
+            <button type="button" onClick={runRecall} disabled={busy} className="rounded-lg bg-[#dc2626] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#ef4444] disabled:opacity-50">{busy ? "Running..." : "Recall batch"}</button>
           </div>
           {recallMsg && <p className="mt-3 rounded-lg bg-[var(--background)] border border-[var(--line)] p-3 text-sm">{recallMsg}</p>}
         </section>
 
-        <section className="mt-4 grid gap-4 lg:grid-cols-2">
+        <section className="animate-fade-up mt-6 grid items-start gap-4 lg:grid-cols-2" style={{ animationDelay: "150ms" }}>
           <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">Quarantine list</h2>
             {quarantined.length === 0 ? (
@@ -152,14 +152,14 @@ export default function AuditorPage() {
               {state.batches.map((b) => (
                 <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[var(--background)] border border-[var(--line)] p-3">
                   <span><strong>{b.batchNo}</strong>, {b.medicineName}, expiry {formatDate(new Date(b.expiryDate))}{b.exempt ? ", Exempt" : ""}</span>
-                  <span className={`font-semibold ${b.status === "Active" ? "text-[var(--brand)]" : "text-[var(--danger)]"}`}>{b.status}</span>
+                  <span className={`font-semibold ${b.status === "Active" ? "text-[var(--link)]" : "text-[var(--danger)]"}`}>{b.status}</span>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
+        <section className="animate-fade-up mt-6 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6" style={{ animationDelay: "200ms" }}>
           <h2 className="text-lg font-bold">Immutable audit log</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">Newest first. No edit or delete action exists for any entry.</p>
           {/* Serial event history, TraceLink pattern: search by serial or batch, see that serial's full event history. */}

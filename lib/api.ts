@@ -64,10 +64,8 @@ export const api = {
     const role = getRole();
     if (role !== "pharmacist") return failure<Batch>("Blocked. Only a Pharmacist can register a batch.");
     const state = loadState();
-    if (state.batches.some((b) => b.batchNo === batch.batchNo)) {
-      return failure<Batch>(`Batch ${batch.batchNo} is already registered.`);
-    }
-    registerBatch(state, batch);
+    const result = registerBatch(state, batch);
+    if (!result.ok) return failure<Batch>(result.message);
     saveState(state);
     return success(batch);
   },

@@ -14,10 +14,12 @@ export function getRole(): Role | null {
 }
 
 export function setRole(role: Role): void {
+  if (typeof window === "undefined") return;
   window.localStorage.setItem(ROLE_KEY, role);
 }
 
 export function clearRole(): void {
+  if (typeof window === "undefined") return;
   window.localStorage.removeItem(ROLE_KEY);
 }
 

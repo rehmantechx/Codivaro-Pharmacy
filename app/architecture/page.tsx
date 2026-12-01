@@ -48,39 +48,39 @@ export default function ArchitecturePage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#1e4d2b]">Day 1, P2, Architecture and Security</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand)]">Day 1, P2, Architecture and Security</p>
         <h1 className="mt-2 font-display text-[34px] font-bold sm:text-[40px]">Architecture, stack, and API flow</h1>
-        <p className="mt-3 max-w-3xl text-[#5f5c52]">
+        <p className="mt-3 max-w-3xl text-[var(--muted)]">
           Codivaro Pharmacy is a pharmacy-side dispensing hub for DRAP S.R.O. 963(I)/2026.
           Day 1 is frontend, demo data, and a clean API client. Day 2 connects the live
           Neon backend. This page shows the same architecture that is documented in
           ARCHITECTURE.md in the repository.
         </p>
 
-        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
           <h2 className="text-lg font-bold">Live backend status, GET /api/health</h2>
-          <p className="mt-1 text-sm text-[#5f5c52]">Fetched live from this deployment when the page loads. Day 1 is honest demo status, Day 2 shows the live Neon connection here.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Fetched live from this deployment when the page loads. Day 1 is honest demo status, Day 2 shows the live Neon connection here.</p>
           {!health ? (
-            <p className="mt-4 text-sm text-[#5f5c52]">Checking /api/health...</p>
+            <p className="mt-4 text-sm text-[var(--muted)]">Checking /api/health...</p>
           ) : (
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Status</dt><dd className="mt-1 font-semibold">{String(health.status || "unknown")}</dd><dd className="text-xs text-[#5f5c52]">Backend: {String(health.backend || "unknown")}</dd></div>
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Response latency</dt><dd className="mt-1 font-semibold">{latencyMs === null ? "not measured" : `${latencyMs} ms`}</dd><dd className="text-xs text-[#5f5c52]">Live Postgres: {health.livePostgres ? "yes" : "no"}</dd></div>
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">RLS, audit log</dt><dd className="mt-1 font-semibold">{rls || "not connected"}</dd><dd className="text-xs text-[#5f5c52]">Audit immutability: Day 2 trigger, Day 1 append-only store</dd></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Status</dt><dd className="mt-1 font-semibold">{String(health.status || "unknown")}</dd><dd className="text-xs text-[var(--muted)]">Backend: {String(health.backend || "unknown")}</dd></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Response latency</dt><dd className="mt-1 font-semibold">{latencyMs === null ? "not measured" : `${latencyMs} ms`}</dd><dd className="text-xs text-[var(--muted)]">Live Postgres: {health.livePostgres ? "yes" : "no"}</dd></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">RLS, audit log</dt><dd className="mt-1 font-semibold">{rls || "not connected"}</dd><dd className="text-xs text-[var(--muted)]">Audit immutability: Day 2 trigger, Day 1 append-only store</dd></div>
               {counts && (
                 <>
-                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batches, seeded</dt><dd className="mt-1 font-semibold">{counts.batches ?? "not reported"}</dd></div>
-                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials, seeded</dt><dd className="mt-1 font-semibold">{counts.serials ?? "not reported"}</dd></div>
-                  <div className="rounded-lg bg-[#f3f0e8] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Audit entries, seeded</dt><dd className="mt-1 font-semibold">{counts.auditEntries ?? "not reported"}</dd></div>
+                  <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batches, seeded</dt><dd className="mt-1 font-semibold">{counts.batches ?? "not reported"}</dd></div>
+                  <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials, seeded</dt><dd className="mt-1 font-semibold">{counts.serials ?? "not reported"}</dd></div>
+                  <div className="rounded-lg bg-[var(--background)] p-3"><dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Audit entries, seeded</dt><dd className="mt-1 font-semibold">{counts.auditEntries ?? "not reported"}</dd></div>
                 </>
               )}
             </dl>
           )}
         </section>
 
-        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
           <h2 className="text-lg font-bold">System flow</h2>
-          <ol className="mt-4 space-y-2 text-sm text-[#3d3a33]">
+          <ol className="mt-4 space-y-2 text-sm text-[var(--ink-soft)]">
             <li><span className="font-semibold">1. Browser, Next.js:</span> pharmacist pastes a GS1 string at the counter.</li>
             <li><span className="font-semibold">2. GS1 parser, lib/gs1.ts:</span> reads (01) GTIN, (17) expiry, (10) batch, (21) serial, validates the GTIN check digit.</li>
             <li><span className="font-semibold">3. API client, lib/api.ts:</span> request interceptor adds the demo role, response interceptor maps success and failure to one result shape.</li>
@@ -91,27 +91,27 @@ export default function ArchitecturePage() {
         </section>
 
         <section className="mt-8 grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
             <h2 className="font-bold">Frontend</h2>
-            <p className="mt-2 text-sm text-[#5f5c52]">Next.js 16, App Router, TypeScript, React 19, Tailwind CSS 4. Responsive desktop and mobile.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Next.js 16, App Router, TypeScript, React 19, Tailwind CSS 4. Responsive desktop and mobile.</p>
           </div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
             <h2 className="font-bold">Hosting</h2>
-            <p className="mt-2 text-sm text-[#5f5c52]">Vercel, free tier. HTTPS, preview deployments, environment variables in the dashboard only.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Vercel, free tier. HTTPS, preview deployments, environment variables in the dashboard only.</p>
           </div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
             <h2 className="font-bold">Backend, Day 2</h2>
-            <p className="mt-2 text-sm text-[#5f5c52]">Neon Postgres, Neon Auth, Row-Level Security. Free tier. No paid service anywhere.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Neon Postgres, Neon Auth, Row-Level Security. Free tier. No paid service anywhere.</p>
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
           <h2 className="text-lg font-bold">API endpoints</h2>
-          <p className="mt-1 text-sm text-[#5f5c52]">Day 1 endpoints run through the frontend API client against demo data. Day 2 moves the same endpoints to Next.js Route Handlers backed by Neon.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Day 1 endpoints run through the frontend API client against demo data. Day 2 moves the same endpoints to Next.js Route Handlers backed by Neon.</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#d9d4c5] text-[#5f5c52]">
+                <tr className="border-b border-[var(--line)] text-[var(--muted)]">
                   <th className="py-2 pr-3">Method</th>
                   <th className="py-2 pr-3">Path</th>
                   <th className="py-2 pr-3">Purpose</th>
@@ -120,7 +120,7 @@ export default function ArchitecturePage() {
               </thead>
               <tbody>
                 {endpoints.map((e) => (
-                  <tr key={e.path} className="border-b border-[#f0ede4] align-top">
+                  <tr key={e.path} className="border-b border-[var(--row-line)] align-top">
                     <td className="py-2 pr-3 font-mono text-xs font-semibold">{e.method}</td>
                     <td className="py-2 pr-3 font-mono text-xs">{e.path}</td>
                     <td className="py-2 pr-3">{e.purpose}</td>
@@ -132,44 +132,44 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
           <h2 className="text-lg font-bold">Security boundaries</h2>
           <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
             <div>
               <h3 className="font-semibold">Environment isolation</h3>
-              <p className="mt-1 text-[#5f5c52]">Secrets live only in .env.local, never committed. .gitignore covers .env files and allows only .env.example, which holds placeholders. DATABASE_URL never reaches the browser.</p>
+              <p className="mt-1 text-[var(--muted)]">Secrets live only in .env.local, never committed. .gitignore covers .env files and allows only .env.example, which holds placeholders. DATABASE_URL never reaches the browser.</p>
             </div>
             <div>
               <h3 className="font-semibold">Auth guards</h3>
-              <p className="mt-1 text-[#5f5c52]">Day 1 demo roles with route guards. Day 2 Neon Auth, JWT role claim checked on every Route Handler request. The frontend guard is a second layer, never the only layer.</p>
+              <p className="mt-1 text-[var(--muted)]">Day 1 demo roles with route guards. Day 2 Neon Auth, JWT role claim checked on every Route Handler request. The frontend guard is a second layer, never the only layer.</p>
             </div>
             <div>
               <h3 className="font-semibold">Row-Level Security, Day 2</h3>
-              <p className="mt-1 text-[#5f5c52]">Pharmacist reads medicines and batches, inserts batches, dispenses through the dispense function only. Auditor reads the audit log and quarantine, inserts recalls only. No role can UPDATE or DELETE the audit log.</p>
+              <p className="mt-1 text-[var(--muted)]">Pharmacist reads medicines and batches, inserts batches, dispenses through the dispense function only. Auditor reads the audit log and quarantine, inserts recalls only. No role can UPDATE or DELETE the audit log.</p>
             </div>
             <div>
               <h3 className="font-semibold">Server-side rules</h3>
-              <p className="mt-1 text-[#5f5c52]">FEFO, serial uniqueness, duplicate, expired, and recalled checks run in a Postgres transaction with a row lock. Client-side validation is a user experience aid, never a security boundary.</p>
+              <p className="mt-1 text-[var(--muted)]">FEFO, serial uniqueness, duplicate, expired, and recalled checks run in a Postgres transaction with a row lock. Client-side validation is a user experience aid, never a security boundary.</p>
             </div>
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[#16161a]/15 bg-white p-6">
+        <section className="mt-8 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-6">
           <h2 className="text-lg font-bold">Data model</h2>
           <div className="mt-4 space-y-3">
             {tables.map((t) => (
-              <div key={t.name} className="rounded-lg bg-[#f3f0e8] p-4">
+              <div key={t.name} className="rounded-lg bg-[var(--background)] p-4">
                 <p className="font-mono text-sm font-semibold">{t.name}</p>
-                <p className="mt-1 font-mono text-xs text-[#5f5c52]">{t.columns}</p>
-                <p className="mt-1 text-sm text-[#5f5c52]">{t.note}</p>
+                <p className="mt-1 font-mono text-xs text-[var(--muted)]">{t.columns}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{t.note}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-[#b8d9a8] bg-[#e4efe3] p-6">
+        <section className="mt-8 rounded-xl border border-[var(--success-border)] bg-[var(--brand-soft)] p-6">
           <h2 className="text-lg font-bold">Regulatory note</h2>
-          <p className="mt-2 text-sm text-[#3d3a33]">
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">
             DRAP S.R.O. 963(I)/2026, dated 9 June 2026, mandatory from 9 October 2026.
             GS1 DataMatrix, (01) GTIN, (17) expiry, (10) batch, (21) serial.
             Pre-9 October 2026 batches are Exempt and remain legal, shown as Exempt, never as fake.
@@ -177,9 +177,9 @@ export default function ArchitecturePage() {
             The Government consumer app is Mehfooz Dawa, drugtrace.dra.gov.pk, a separate consumer product.
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/" className="font-semibold text-[#1e4d2b] underline">Back to home</Link>
+            <Link href="/" className="font-semibold text-[var(--brand)] underline">Back to home</Link>
             {" | "}
-            <Link href="/login" className="font-semibold text-[#1e4d2b] underline">Open the demo login</Link>
+            <Link href="/login" className="font-semibold text-[var(--brand)] underline">Open the demo login</Link>
           </p>
         </section>
       </div>

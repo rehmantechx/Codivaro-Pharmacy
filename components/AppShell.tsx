@@ -8,7 +8,7 @@ import { clearRole, getRole, roleLabel, type Role } from "@/lib/auth";
 function LogoMark() {
   const cells = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1e4d2b]">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]">
       <span className="dm-grid" aria-hidden="true">
         {cells.map((c, i) => (
           <span key={i} className={c ? "on" : ""} />
@@ -31,6 +31,27 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [role, setRoleState] = useState<Role | null>(null);
   const [livePostgres, setLivePostgres] = useState<boolean | null>(null);
+  const [theme, setThemeState] = useState<"light" | "dark">("light");
+
+  function setTheme(next: "light" | "dark") {
+    setThemeState(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try {
+      window.localStorage.setItem("codivaro-theme", next);
+    } catch {
+      // storage unavailable, theme still applies for this visit
+    }
+  }
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("codivaro-theme") === "dark") {
+        setThemeState("dark");
+      }
+    } catch {
+      // storage unavailable, stay on the light default
+    }
+  }, []);
 
   useEffect(() => {
     setRoleState(getRole());
@@ -44,19 +65,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f3f0e8] text-[#16161a] lg:flex">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:flex">
       {/* Left sidebar, desktop. MarginGuard standard: brand, nav, store at the bottom. */}
-      <aside className="hidden w-[228px] shrink-0 flex-col border-r border-[#d9d4c5] bg-[#f3f0e8] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
+      <aside className="hidden w-[228px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
         <Link href="/" className="flex items-center gap-3 px-1">
           <LogoMark />
           <span className="leading-tight">
-            <span className="block whitespace-nowrap text-[15px] font-bold tracking-tight">Codivaro Pharmacy</span>
-            <span className="block text-[11px] text-[#5f5c52]">Dispensing Workbench</span>
+            <span className="block whitespace-nowrap text-[16px] font-bold tracking-tight">Codivaro Pharmacy</span>
+            <span className="block text-[11px] text-[var(--muted)]">Dispensing Workbench</span>
           </span>
         </Link>
-        <p className="mt-1 px-1 text-[11px] leading-snug text-[#5f5c52]">
-          DRAP S.R.O. 963(I)/2026, GS1 DataMatrix dispensing hub
-        </p>
         <nav className="mt-6 space-y-1 text-sm font-medium">
           {NAV.map((item) => {
             const active = pathname === item.href;
@@ -66,8 +84,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 className={
                   active
-                    ? "flex items-center gap-3 rounded-lg bg-[#c8f04a] px-3 py-2 font-semibold text-[#16161a]"
-                    : "flex items-center gap-3 rounded-lg px-3 py-2 text-[#3d3a33] hover:bg-white"
+                    ? "flex items-center gap-3 rounded-lg bg-[var(--lime)] px-3 py-2 font-semibold text-[var(--on-lime)]"
+                    : "flex items-center gap-3 rounded-lg px-3 py-2 text-[var(--ink-soft)] hover:bg-[var(--card)]"
                 }
               >
                 <span className="w-4 text-center text-[13px]" aria-hidden="true">{item.icon}</span>
@@ -76,13 +94,31 @@ export default function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto space-y-4 border-t border-[#d9d4c5] pt-4">
+        <div className="mt-6 flex rounded-lg border border-[var(--line)] bg-[var(--card)] p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setTheme("light")}
+            aria-pressed={theme === "light"}
+            className={theme === "light" ? "flex-1 rounded-md bg-[var(--lime)] px-2 py-1.5 text-[var(--on-lime)]" : "flex-1 rounded-md px-2 py-1.5 text-[var(--muted)]"}
+          >
+            Light
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme("dark")}
+            aria-pressed={theme === "dark"}
+            className={theme === "dark" ? "flex-1 rounded-md bg-[var(--lime)] px-2 py-1.5 text-[var(--on-lime)]" : "flex-1 rounded-md px-2 py-1.5 text-[var(--muted)]"}
+          >
+            Dark
+          </button>
+        </div>
+        <div className="mt-auto space-y-4 border-t border-[var(--line)] pt-4">
           <div>
             <p className="text-[13px] font-semibold leading-snug">Al-Shifa Medical Store</p>
-            <p className="mt-0.5 text-xs text-[#5f5c52]">Lahore, Demo data</p>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">Lahore, Demo data</p>
           </div>
-          <div className="space-y-1 text-xs text-[#5f5c52]">
-            <p className="flex items-center gap-2 font-medium text-[#3d3a33]">
+          <div className="space-y-1 text-xs text-[var(--muted)]">
+            <p className="flex items-center gap-2 font-medium text-[var(--ink-soft)]">
               <span
                 aria-hidden="true"
                 className={`h-2 w-2 shrink-0 rounded-full ${livePostgres ? "bg-[#1e7d3a]" : "bg-[#c98a1b]"}`}
@@ -92,13 +128,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <p>DRAP S.R.O. 963(I)/2026, PKT (UTC+5)</p>
           </div>
           {role ? (
-            <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#d9d4c5]">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1e4d2b] text-xs font-bold text-white">
+            <div className="flex items-center gap-2.5 rounded-xl bg-[var(--card)] px-3 py-2.5 ring-1 ring-[var(--line)]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-xs font-bold text-white">
                 {role === "auditor" ? "MA" : "PH"}
               </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-[13px] font-semibold">{roleLabel(role)}</span>
-                <span className="block text-[11px] text-[#5f5c52]">
+                <span className="block text-[11px] text-[var(--muted)]">
                   Signed in ·{" "}
                   <button
                     type="button"
@@ -107,7 +143,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                       setRoleState(null);
                       router.push("/login");
                     }}
-                    className="font-semibold text-[#3d3a33] underline-offset-2 hover:text-[#16161a] hover:underline"
+                    className="font-semibold text-[var(--ink-soft)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
                   >
                     Sign out
                   </button>
@@ -117,7 +153,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           ) : (
             <Link
               href="/login"
-              className="block rounded-xl bg-[#1e4d2b] px-3 py-2.5 text-center text-[13px] font-semibold text-white hover:bg-[#163d21]"
+              className="block rounded-xl bg-[var(--brand)] px-3 py-2.5 text-center text-[13px] font-semibold text-white hover:bg-[#163d21]"
             >
               Sign in
             </Link>
@@ -126,7 +162,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Top bar, mobile only */}
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#d9d4c5] bg-[#f3f0e8] px-3 py-3 lg:hidden">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--background)] px-3 py-3 lg:hidden">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <LogoMark />
           <span className="whitespace-nowrap text-[14px] font-bold tracking-tight">Codivaro</span>
@@ -136,7 +172,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={pathname === item.href ? "rounded-full bg-[#c8f04a] px-2.5 py-1 font-semibold" : "px-2 py-1 text-[#3d3a33]"}
+              className={pathname === item.href ? "rounded-full bg-[var(--lime)] text-[var(--on-lime)] px-2.5 py-1 font-semibold" : "px-2 py-1 text-[var(--ink-soft)]"}
             >
               {item.label}
             </Link>
@@ -149,13 +185,20 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 setRoleState(null);
                 router.push("/login");
               }}
-              className="rounded-full border border-[#d9d4c5] bg-white px-2.5 py-1 text-xs font-semibold"
+              className="rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold"
             >
               Sign out
             </button>
           ) : (
-            <Link href="/login" className="rounded-full bg-[#c8f04a] px-3 py-1 font-semibold">Sign in</Link>
+            <Link href="/login" className="rounded-full bg-[var(--lime)] text-[var(--on-lime)] px-3 py-1 font-semibold">Sign in</Link>
           )}
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="shrink-0 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold"
+          >
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
         </nav>
       </header>
 

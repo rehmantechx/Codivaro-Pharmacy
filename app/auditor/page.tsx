@@ -59,8 +59,8 @@ export default function AuditorPage() {
     return (
       <AppShell>
         <div className="mx-auto max-w-6xl px-4 py-12">
-          <div className="h-8 w-64 animate-pulse rounded bg-[#d9d4c5]" />
-          <p className="mt-4 text-sm text-[#5f5c52]">Loading auditor dashboard...</p>
+          <div className="h-8 w-64 animate-pulse rounded bg-[var(--line)]" />
+          <p className="mt-4 text-sm text-[var(--muted)]">Loading auditor dashboard...</p>
         </div>
       </AppShell>
     );
@@ -71,8 +71,8 @@ export default function AuditorPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-12">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-[#5f5c52]">Sign in required. Choose a role to access this workbench. This page is for a Medical Auditor only.</p>
-          <Link href="/login" className="mt-4 inline-block rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Go to login</Link>
+          <p className="mt-2 text-[var(--muted)]">Sign in required. Choose a role to access this workbench. This page is for a Medical Auditor only.</p>
+          <Link href="/login" className="mt-4 inline-block rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
         </div>
       </AppShell>
     );
@@ -83,8 +83,8 @@ export default function AuditorPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-12">
           <h1 className="font-display text-[34px] font-bold">Could not load the dashboard</h1>
-          <p className="mt-2 text-[#5f5c52]">{loadError || "Demo data did not load."}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Retry</button>
+          <p className="mt-2 text-[var(--muted)]">{loadError || "Demo data did not load."}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Retry</button>
         </div>
       </AppShell>
     );
@@ -97,36 +97,36 @@ export default function AuditorPage() {
     <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="font-display text-[34px] font-bold">Medical Auditor dashboard</h1>
-        <p className="mt-1 text-[#5f5c52]">{PHARMACY_NAME}, Demo Data. Read-only except recall. Audit log cannot be edited or deleted.</p>
+        <p className="mt-1 text-[var(--muted)]">{PHARMACY_NAME}, Demo Data. Read-only except recall. Audit log cannot be edited or deleted.</p>
 
         <section className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{state.audit.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Audit entries</p></div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{quarantined.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Quarantined serials</p></div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{dispensed.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials dispensed</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{state.audit.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Audit entries</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{quarantined.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Quarantined serials</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{dispensed.length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed</p></div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
           <h2 className="text-lg font-bold">Run a batch recall</h2>
-          <p className="mt-1 text-sm text-[#5f5c52]">One action quarantines the whole batch, every remaining serial and every remaining pack. Already dispensed serials are listed below for patient trace.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">One action quarantines the whole batch, every remaining serial and every remaining pack. Already dispensed serials are listed below for patient trace.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <select value={recallBatchNo} onChange={(e) => setRecallBatchNo(e.target.value)} className="rounded-lg border border-[#d9d4c5] bg-white p-2 text-sm">
+            <select value={recallBatchNo} onChange={(e) => setRecallBatchNo(e.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm">
               {state.batches.map((b) => <option key={b.id} value={b.batchNo}>{b.batchNo}, {b.medicineName}, {b.status}</option>)}
             </select>
-            <input value={recallReason} onChange={(e) => setRecallReason(e.target.value)} placeholder="Recall reason, for example quality complaint" className="min-w-64 flex-1 rounded-lg border border-[#d9d4c5] bg-white p-2 text-sm" />
-            <button type="button" onClick={runRecall} disabled={busy} className="rounded-lg bg-[#b42318] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Running..." : "Recall batch"}</button>
+            <input value={recallReason} onChange={(e) => setRecallReason(e.target.value)} placeholder="Recall reason, for example quality complaint" className="min-w-64 flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm" />
+            <button type="button" onClick={runRecall} disabled={busy} className="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Running..." : "Recall batch"}</button>
           </div>
-          {recallMsg && <p className="mt-3 rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3 text-sm">{recallMsg}</p>}
+          {recallMsg && <p className="mt-3 rounded-lg bg-[var(--background)] border border-[var(--line)] p-3 text-sm">{recallMsg}</p>}
         </section>
 
         <section className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">Quarantine list</h2>
             {quarantined.length === 0 ? (
-              <p className="mt-3 text-sm text-[#5f5c52]">No quarantined serials. Run a recall to quarantine a batch.</p>
+              <p className="mt-3 text-sm text-[var(--muted)]">No quarantined serials. Run a recall to quarantine a batch.</p>
             ) : (
               <ul className="mt-3 space-y-2 text-sm">
                 {quarantined.map((s) => (
-                  <li key={s.serial} className="rounded-lg bg-[#fdecea] border border-[#f0c4c0] p-3">
+                  <li key={s.serial} className="rounded-lg bg-[var(--danger-soft)] border border-[var(--danger-border)] p-3">
                     <span className="font-mono font-semibold">{s.serial}</span>, {s.medicineName}, batch {s.batchNo}, expiry {formatDate(new Date(s.expiryDate))}
                   </li>
                 ))}
@@ -134,11 +134,11 @@ export default function AuditorPage() {
             )}
             <h3 className="mt-6 font-bold">Already dispensed, for trace</h3>
             {dispensed.length === 0 ? (
-              <p className="mt-2 text-sm text-[#5f5c52]">No serials dispensed yet in this demo.</p>
+              <p className="mt-2 text-sm text-[var(--muted)]">No serials dispensed yet in this demo.</p>
             ) : (
               <ul className="mt-2 space-y-2 text-sm">
                 {dispensed.map((s) => (
-                  <li key={s.serial} className="rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3">
+                  <li key={s.serial} className="rounded-lg bg-[var(--background)] border border-[var(--line)] p-3">
                     <span className="font-mono font-semibold">{s.serial}</span>, {s.medicineName}, batch {s.batchNo}
                     {s.dispensedAt ? `, dispensed ${formatDateTime(new Date(s.dispensedAt))}` : ""}
                   </li>
@@ -146,22 +146,22 @@ export default function AuditorPage() {
               </ul>
             )}
           </div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">Batches</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {state.batches.map((b) => (
-                <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3">
+                <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[var(--background)] border border-[var(--line)] p-3">
                   <span><strong>{b.batchNo}</strong>, {b.medicineName}, expiry {formatDate(new Date(b.expiryDate))}{b.exempt ? ", Exempt" : ""}</span>
-                  <span className={`font-semibold ${b.status === "Active" ? "text-[#1e4d2b]" : "text-[#b42318]"}`}>{b.status}</span>
+                  <span className={`font-semibold ${b.status === "Active" ? "text-[var(--brand)]" : "text-[var(--danger)]"}`}>{b.status}</span>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
           <h2 className="text-lg font-bold">Immutable audit log</h2>
-          <p className="mt-1 text-sm text-[#5f5c52]">Newest first. No edit or delete action exists for any entry.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Newest first. No edit or delete action exists for any entry.</p>
           {/* Serial event history, TraceLink pattern: search by serial or batch, see that serial's full event history. */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <label htmlFor="serial-search" className="text-sm font-semibold">Serial event history</label>
@@ -170,10 +170,10 @@ export default function AuditorPage() {
               value={serialQuery}
               onChange={(e) => setSerialQuery(e.target.value)}
               placeholder="Search by serial, for example 9A8B7C6D5E4F, or batch PAN-2601"
-              className="min-w-72 flex-1 rounded-lg border border-[#d9d4c5] bg-white p-2 font-mono text-sm"
+              className="min-w-72 flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 font-mono text-sm"
             />
             {serialQuery.trim() && (
-              <button type="button" onClick={() => setSerialQuery("")} className="rounded-lg border border-[#d9d4c5] bg-white px-3 py-2 text-sm font-semibold">Clear</button>
+              <button type="button" onClick={() => setSerialQuery("")} className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-semibold">Clear</button>
             )}
           </div>
           {(() => {
@@ -181,14 +181,14 @@ export default function AuditorPage() {
             const shown = (q ? state.audit.filter((a) => (a.serial || "").toUpperCase().includes(q) || (a.batchNo || "").toUpperCase().includes(q)) : state.audit)
               .slice()
               .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-            if (shown.length === 0) return <p className="mt-3 text-sm text-[#5f5c52]">No audit entries match that serial or batch.</p>;
+            if (shown.length === 0) return <p className="mt-3 text-sm text-[var(--muted)]">No audit entries match that serial or batch.</p>;
             return (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-[13px]">
-                <thead><tr className="border-b border-[#d9d4c5] text-[11px] uppercase tracking-wider text-[#5f5c52]"><th className="py-2 pr-3">Time</th><th className="py-2 pr-3">Role</th><th className="py-2 pr-3">Action</th><th className="py-2 pr-3">Serial / Batch</th><th className="py-2">Reason</th></tr></thead>
+                <thead><tr className="border-b border-[var(--line)] text-[11px] uppercase tracking-wider text-[var(--muted)]"><th className="py-2 pr-3">Time</th><th className="py-2 pr-3">Role</th><th className="py-2 pr-3">Action</th><th className="py-2 pr-3">Serial / Batch</th><th className="py-2">Reason</th></tr></thead>
                 <tbody>
                   {shown.map((a) => (
-                    <tr key={a.id} className="border-b border-[#f0ede4] align-top">
+                    <tr key={a.id} className="border-b border-[var(--row-line)] align-top">
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(new Date(a.createdAt))}</td>
                       <td className="py-2 pr-3">{a.actorRole}</td>
                       <td className="py-2 pr-3 font-mono text-xs font-semibold">{a.action}</td>

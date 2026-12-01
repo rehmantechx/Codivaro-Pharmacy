@@ -6,16 +6,55 @@
   --paper: #f3f0e8;
   --card: #ffffff;
   --ink: #16161a;
+  --ink-soft: #3d3a33;
   --muted: #5f5c52;
   --line: #d9d4c5;
   --line-dark: #16161a;
+  --row-line: #f0ede4;
   --lime: #c8f04a;
   --lime-dark: #a8d92e;
+  --on-lime: #16161a;
   --brand: #1e4d2b;
   --brand-soft: #e4efe3;
+  --on-brand-soft: #1e4d2b;
+  --panel: #16161a;
+  --success-border: #b8d9a8;
   --danger: #b42318;
   --danger-soft: #fdecea;
+  --danger-border: #f0c4c0;
+  --warn-soft: #fdf6e3;
+  --warn-border: #e8c97a;
+  --warn-text: #6b4a00;
   --amber: #b45309;
+}
+
+/* Dark theme. Same brand, same lime, same green; surfaces and text flip warm-dark. */
+.dark {
+  --background: #171512;
+  --foreground: #f2f0e8;
+  --paper: #171512;
+  --card: #221f1b;
+  --ink: #f2f0e8;
+  --ink-soft: #cfccc2;
+  --muted: #a39e93;
+  --line: #38342c;
+  --line-dark: #f2f0e8;
+  --row-line: #2b2822;
+  --lime: #c8f04a;
+  --lime-dark: #a8d92e;
+  --on-lime: #16161a;
+  --brand: #2e7d43;
+  --brand-soft: #1c2f22;
+  --on-brand-soft: #8fd3a5;
+  --panel: #100f0d;
+  --success-border: #2a4a33;
+  --danger: #f97066;
+  --danger-soft: #3a1d19;
+  --danger-border: #5c2a26;
+  --warn-soft: #2e2716;
+  --warn-border: #5c4a1e;
+  --warn-text: #f0c96a;
+  --amber: #f5b544;
 }
 
 @theme inline {

@@ -119,8 +119,8 @@ export default function PharmacistPage() {
     return (
       <AppShell>
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className="h-8 w-64 animate-pulse rounded bg-[#d9d4c5]" />
-          <p className="mt-4 text-sm text-[#5f5c52]">Loading pharmacist dashboard...</p>
+          <div className="h-8 w-64 animate-pulse rounded bg-[var(--line)]" />
+          <p className="mt-4 text-sm text-[var(--muted)]">Loading pharmacist dashboard...</p>
         </div>
       </AppShell>
     );
@@ -131,8 +131,8 @@ export default function PharmacistPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <h1 className="font-display text-[34px] font-bold">Blocked</h1>
-          <p className="mt-2 text-sm text-[#5f5c52]">Sign in required. Choose a role to access this workbench. This page is for a Pharmacist only.</p>
-          <Link href="/login" className="mt-4 inline-block rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Go to login</Link>
+          <p className="mt-2 text-sm text-[var(--muted)]">Sign in required. Choose a role to access this workbench. This page is for a Pharmacist only.</p>
+          <Link href="/login" className="mt-4 inline-block rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Go to login</Link>
         </div>
       </AppShell>
     );
@@ -143,8 +143,8 @@ export default function PharmacistPage() {
       <AppShell>
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <h1 className="font-display text-[34px] font-bold">Could not load the dashboard</h1>
-          <p className="mt-2 text-sm text-[#5f5c52]">{loadError || "Demo data did not load."}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a]">Retry</button>
+          <p className="mt-2 text-sm text-[var(--muted)]">{loadError || "Demo data did not load."}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)]">Retry</button>
         </div>
       </AppShell>
     );
@@ -156,12 +156,12 @@ export default function PharmacistPage() {
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[34px] font-bold leading-tight sm:text-[40px]">Pharmacist dashboard</h1>
-            <p className="mt-1 text-sm text-[#5f5c52]">{PHARMACY_NAME}, Demo Data. Station {station + 1} of 5: {STATIONS[station]}.</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">{PHARMACY_NAME}, Demo Data. Station {station + 1} of 5: {STATIONS[station]}.</p>
           </div>
           <button
             type="button"
             onClick={async () => { await api.resetDemo(); window.location.reload(); }}
-            className="rounded-lg border border-[#16161a] bg-white px-4 py-2.5 text-sm font-semibold"
+            className="rounded-lg border border-[var(--foreground)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold"
           >
             Reset demo data
           </button>
@@ -170,21 +170,21 @@ export default function PharmacistPage() {
         {/* Station strip, PioneerRx pattern */}
         <ol className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
           {STATIONS.map((s, i) => (
-            <li key={s} className={i === station ? "rounded-full bg-[#c8f04a] px-3 py-1.5" : "rounded-full border border-[#d9d4c5] bg-white px-3 py-1.5 text-[#5f5c52]"}>
+            <li key={s} className={i === station ? "rounded-full bg-[var(--lime)] text-[var(--on-lime)] px-3 py-1.5" : "rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-[var(--muted)]"}>
               {i + 1}. {s}{i === station ? " (you are here)" : ""}
             </li>
           ))}
         </ol>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{state.batches.filter((b) => b.status === "Active").length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Active batches</p></div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[#5f5c52]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batches expiring soon</p></div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5"><p className="font-display text-[36px] font-bold leading-none">{usedCount}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serials dispensed in demo</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{state.batches.filter((b) => b.status === "Active").length}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Active batches</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{risk30} <span className="text-[18px] text-[var(--muted)]">in 30 days, {risk90} in 90 days</span></p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batches expiring soon</p></div>
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5"><p className="font-display text-[36px] font-bold leading-none">{usedCount}</p><p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serials dispensed in demo</p></div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
           <h2 className="text-lg font-bold">Dispensing counter</h2>
-          <p className="mt-0.5 text-sm text-[#5f5c52]">Paste a GS1 DataMatrix string, or type a serial. Manual entry is always available if camera scanning fails.</p>
+          <p className="mt-0.5 text-sm text-[var(--muted)]">Paste a GS1 DataMatrix string, or type a serial. Manual entry is always available if camera scanning fails.</p>
           <label className="mt-4 block text-sm font-semibold" htmlFor="gs1">GS1 string</label>
           <textarea
             id="gs1"
@@ -192,24 +192,24 @@ export default function PharmacistPage() {
             onChange={(e) => setGs1(e.target.value)}
             rows={3}
             placeholder="(01)89640001234560(17)261231(10)PAN-2503(21)D4E5F6A7B8C9"
-            className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-3 font-mono text-sm"
+            className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-sm"
           />
           {parsed && parsed.ok && (
             <div className="mt-3 grid gap-2 text-sm sm:grid-cols-4">
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">GTIN (01)</p><p className="font-mono font-semibold">{parsed.data.gtin}</p></div>
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Expiry (17)</p><p className="font-semibold">{formatDate(parsed.data.expiryDate)}</p></div>
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Batch (10)</p><p className="font-semibold">{parsed.data.batchNo}</p></div>
-              <div className="rounded-lg bg-[#f3f0e8] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[#5f5c52]">Serial (21)</p><p className="font-mono font-semibold">{parsed.data.serial}</p></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">GTIN (01)</p><p className="font-mono font-semibold">{parsed.data.gtin}</p></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Expiry (17)</p><p className="font-semibold">{formatDate(parsed.data.expiryDate)}</p></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Batch (10)</p><p className="font-semibold">{parsed.data.batchNo}</p></div>
+              <div className="rounded-lg bg-[var(--background)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Serial (21)</p><p className="font-mono font-semibold">{parsed.data.serial}</p></div>
             </div>
           )}
           {parsed && !parsed.ok && (
-            <p className="mt-3 rounded-lg bg-[#fdecea] border border-[#f0c4c0] p-3 text-sm text-[#b42318]">{parsed.error.message}</p>
+            <p className="mt-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger-border)] p-3 text-sm text-[var(--danger)]">{parsed.error.message}</p>
           )}
-          <button type="button" onClick={dispense} disabled={busy || !gs1.trim()} className="mt-4 rounded-lg bg-[#c8f04a] px-5 py-3 text-sm font-semibold text-[#16161a] hover:bg-[#a8d92e] disabled:opacity-50">
+          <button type="button" onClick={dispense} disabled={busy || !gs1.trim()} className="mt-4 rounded-lg bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--on-lime)] hover:bg-[var(--lime-dark)] disabled:opacity-50">
             {busy ? "Checking..." : "Verify and dispense"}
           </button>
           {result && (
-            <div className={`mt-4 rounded-lg border p-4 ${result.ok ? "border-[#b8d9a8] bg-[#e4efe3] text-[#1e4d2b]" : "border-[#f0c4c0] bg-[#fdecea] text-[#b42318]"}`}>
+            <div className={`mt-4 rounded-lg border p-4 ${result.ok ? "border-[var(--success-border)] bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
               <p className="font-bold">{result.ok ? "DISPENSED" : `BLOCKED, ${result.code || "check failed"}`}</p>
               <p className="mt-1 text-sm">{result.message}</p>
             </div>
@@ -218,10 +218,10 @@ export default function PharmacistPage() {
             <h3 className="font-semibold">Demo strings, click to fill the counter</h3>
             <div className="mt-2 space-y-2">
               {DEMO_STRINGS.map((d) => (
-                <button key={d.label + d.gs1} type="button" onClick={() => { setGs1(d.gs1); setResult(null); }} className="block w-full rounded-lg border border-[#d9d4c5] bg-[#f3f0e8] p-3 text-left text-sm hover:border-[#1e4d2b]">
+                <button key={d.label + d.gs1} type="button" onClick={() => { setGs1(d.gs1); setResult(null); }} className="block w-full rounded-lg border border-[var(--line)] bg-[var(--background)] p-3 text-left text-sm hover:border-[var(--brand)]">
                   <span className="font-semibold">{d.label}</span>
-                  <span className="mt-1 block font-mono text-xs text-[#5f5c52]">{d.gs1}</span>
-                  <span className="mt-1 block text-xs text-[#5f5c52]">Expected: {d.expected}</span>
+                  <span className="mt-1 block font-mono text-xs text-[var(--muted)]">{d.gs1}</span>
+                  <span className="mt-1 block text-xs text-[var(--muted)]">Expected: {d.expected}</span>
                 </button>
               ))}
             </div>
@@ -234,58 +234,58 @@ export default function PharmacistPage() {
         </section>
 
         <section className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">FEFO suggestion</h2>
-            <p className="mt-0.5 text-sm text-[#5f5c52]">Earliest-expiring eligible batch first. Expired, recalled, and quarantined batches are never suggested.</p>
+            <p className="mt-0.5 text-sm text-[var(--muted)]">Earliest-expiring eligible batch first. Expired, recalled, and quarantined batches are never suggested.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <select value={fefoMedicine} onChange={(e) => setFefoMedicine(e.target.value)} className="rounded-lg border border-[#d9d4c5] bg-white p-2 text-sm">
+              <select value={fefoMedicine} onChange={(e) => setFefoMedicine(e.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2 text-sm">
                 {MEDICINES.map((m) => <option key={m.id} value={m.id}>{m.name}, {m.strength}</option>)}
               </select>
-              <button type="button" onClick={showFefo} className="rounded-lg bg-[#16161a] px-4 py-2 text-sm font-semibold text-white">Show FEFO batch</button>
+              <button type="button" onClick={showFefo} className="rounded-lg bg-[var(--panel)] px-4 py-2 text-sm font-semibold text-white">Show FEFO batch</button>
             </div>
             {fefo ? (
-              <p className="mt-4 rounded-lg bg-[#e4efe3] border border-[#b8d9a8] p-3 text-sm">Dispense from <strong>{fefo.batchNo}</strong> first, expiry {formatDate(new Date(fefo.expiryDate))}, {fefo.remaining} packs left.</p>
+              <p className="mt-4 rounded-lg bg-[var(--brand-soft)] border border-[var(--success-border)] p-3 text-sm">Dispense from <strong>{fefo.batchNo}</strong> first, expiry {formatDate(new Date(fefo.expiryDate))}, {fefo.remaining} packs left.</p>
             ) : (
-              <p className="mt-4 text-sm text-[#5f5c52]">No FEFO suggestion shown yet. Select a medicine and press the button.</p>
+              <p className="mt-4 text-sm text-[var(--muted)]">No FEFO suggestion shown yet. Select a medicine and press the button.</p>
             )}
           </div>
-          <div className="rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+          <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
             <h2 className="text-lg font-bold">Register a batch</h2>
             <div className="mt-4 space-y-3 text-sm">
               <label className="block">Medicine
-                <select value={reg.medicineId} onChange={(e) => setReg({ ...reg, medicineId: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2">
+                <select value={reg.medicineId} onChange={(e) => setReg({ ...reg, medicineId: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2">
                   {MEDICINES.map((m) => <option key={m.id} value={m.id}>{m.name}, GTIN {m.gtin}</option>)}
                 </select>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">Batch number<input value={reg.batchNo} onChange={(e) => setReg({ ...reg, batchNo: e.target.value })} placeholder="PAN-2609" className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
-                <label className="block">Quantity<input type="number" min="1" value={reg.quantity} onChange={(e) => setReg({ ...reg, quantity: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
-                <label className="block">Expiry date<input type="date" value={reg.expiryDate} onChange={(e) => setReg({ ...reg, expiryDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
-                <label className="block">Manufacture date<input type="date" value={reg.manufactureDate} onChange={(e) => setReg({ ...reg, manufactureDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
+                <label className="block">Batch number<input value={reg.batchNo} onChange={(e) => setReg({ ...reg, batchNo: e.target.value })} placeholder="PAN-2609" className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
+                <label className="block">Quantity<input type="number" min="1" value={reg.quantity} onChange={(e) => setReg({ ...reg, quantity: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
+                <label className="block">Expiry date<input type="date" value={reg.expiryDate} onChange={(e) => setReg({ ...reg, expiryDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
+                <label className="block">Manufacture date<input type="date" value={reg.manufactureDate} onChange={(e) => setReg({ ...reg, manufactureDate: e.target.value })} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
               </div>
-              <label className="block">Supplier<input value={reg.supplier} onChange={(e) => setReg({ ...reg, supplier: e.target.value })} placeholder="Haleon" className="mt-1 w-full rounded-lg border border-[#d9d4c5] bg-white p-2" /></label>
-              <button type="button" onClick={register} className="rounded-lg bg-[#c8f04a] px-4 py-2 text-sm font-semibold text-[#16161a]">Register batch</button>
-              {regMsg && <p className="rounded-lg bg-[#f3f0e8] border border-[#d9d4c5] p-3">{regMsg}</p>}
+              <label className="block">Supplier<input value={reg.supplier} onChange={(e) => setReg({ ...reg, supplier: e.target.value })} placeholder="Haleon" className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] p-2" /></label>
+              <button type="button" onClick={register} className="rounded-lg bg-[var(--lime)] px-4 py-2 text-sm font-semibold text-[var(--on-lime)]">Register batch</button>
+              {regMsg && <p className="rounded-lg bg-[var(--background)] border border-[var(--line)] p-3">{regMsg}</p>}
             </div>
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#16161a]/15 bg-white p-5 sm:p-6">
+        <section className="mt-4 rounded-xl border border-[var(--foreground)]/15 bg-[var(--card)] p-5 sm:p-6">
           <h2 className="text-lg font-bold">Batch registry</h2>
           {state.batches.length === 0 ? (
-            <p className="mt-3 text-sm text-[#5f5c52]">No batches registered yet. Register a batch above.</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">No batches registered yet. Register a batch above.</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-[13px]">
-                <thead><tr className="border-b border-[#d9d4c5] text-[11px] uppercase tracking-wider text-[#5f5c52]"><th className="py-2 pr-3">Medicine</th><th className="py-2 pr-3">Batch</th><th className="py-2 pr-3">Expiry</th><th className="py-2 pr-3 text-right">Left</th><th className="py-2 pr-3">Status</th><th className="py-2">Supplier</th></tr></thead>
+                <thead><tr className="border-b border-[var(--line)] text-[11px] uppercase tracking-wider text-[var(--muted)]"><th className="py-2 pr-3">Medicine</th><th className="py-2 pr-3">Batch</th><th className="py-2 pr-3">Expiry</th><th className="py-2 pr-3 text-right">Left</th><th className="py-2 pr-3">Status</th><th className="py-2">Supplier</th></tr></thead>
                 <tbody>
                   {state.batches.map((b) => (
-                    <tr key={b.id} className="border-b border-[#f0ede4]">
+                    <tr key={b.id} className="border-b border-[var(--row-line)]">
                       <td className="py-2 pr-3 font-semibold">{b.medicineName}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{b.batchNo}{b.exempt ? " (Exempt)" : ""}</td>
                       <td className="py-2 pr-3">{formatDate(new Date(b.expiryDate))}{today ? ` (${daysUntil(new Date(b.expiryDate), today)} days)` : ""}</td>
                       <td className="py-2 pr-3 text-right font-mono">{b.remaining} / {b.quantity}</td>
-                      <td className="py-2 pr-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.status === "Active" ? "bg-[#e4efe3] text-[#1e4d2b]" : "bg-[#fdecea] text-[#b42318]"}`}>{b.status}</span></td>
+                      <td className="py-2 pr-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.status === "Active" ? "bg-[var(--brand-soft)] text-[var(--on-brand-soft)]" : "bg-[var(--danger-soft)] text-[var(--danger)]"}`}>{b.status}</span></td>
                       <td className="py-2">{b.supplier}</td>
                     </tr>
                   ))}

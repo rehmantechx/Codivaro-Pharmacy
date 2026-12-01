@@ -125,7 +125,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               />
               {livePostgres ? "Live Postgres" : "Demo Mode"}
             </p>
-            <p>DRAP S.R.O. 963(I)/2026, PKT (UTC+5)</p>
+            <p>DRAP S.R.O. 963(I)/2026</p>
           </div>
           {role ? (
             <div className="flex items-center gap-2.5 rounded-xl bg-[var(--card)] px-3 py-2.5 ring-1 ring-[var(--line)]">

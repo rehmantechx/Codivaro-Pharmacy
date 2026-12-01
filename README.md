@@ -38,7 +38,7 @@ The three demo moments that define the product:
 | Pharmacist | Register batches, scan and dispense packs, view stock, expiry risk, and FEFO suggestions, view own dispensing history | Cannot edit or delete audit log entries, cannot run a recall, cannot change a serial after it is Used |
 | Medical Auditor | Read the full immutable audit log, run a batch recall, view quarantine list, view expiry risk and dispensing reports | Cannot dispense, cannot register batches, cannot edit or delete audit log entries |
 
-There are no other roles. Role separation is enforced in the frontend route guards on Day 1, and in Supabase Auth and Row-Level Security on Day 2. A pharmacist who opens an auditor page sees a blocked message, and an auditor who opens a pharmacist page sees the same.
+There are no other roles. Role separation is enforced in the frontend route guards on Day 1, and in Neon Auth and Row-Level Security on Day 2. A pharmacist who opens an auditor page sees a blocked message, and an auditor who opens a pharmacist page sees the same.
 
 ## Workflows
 
@@ -106,7 +106,7 @@ All medicines, batches, serials, and audit entries in this build are demo data, 
 | --- | --- | --- |
 | Frontend | Next.js 16, App Router, TypeScript, React 19, Tailwind CSS 4 | Free, open source |
 | Hosting | Vercel | Free tier |
-| Backend and database, Day 2 | Supabase, Postgres, Auth, Row-Level Security | Free tier |
+| Backend and database, Day 2 | Neon Postgres, Neon Auth, Row-Level Security | Free tier |
 | Barcode | bwip-js, a maintained barcode library, for DataMatrix rendering | Free, open source |
 | Source control | GitHub, public repository | Free |
 
@@ -136,9 +136,7 @@ npx tsc --noEmit
 Environment variables, Day 2 only, leave the placeholders in `.env.local` for Day 1:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+DATABASE_URL=postgresql://user:password@ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
 ```
 
 Never commit `.env.local`. It is covered by `.gitignore`.
@@ -164,9 +162,9 @@ ARCHITECTURE.md            Architecture, security boundaries, data model, API pl
 
 ## Day 1 scope and Day 2 plan
 
-Day 1, this submission: README.md, ARCHITECTURE.md, visible /architecture page, complete responsive desktop and mobile UI, loading, empty, and error states, frontend API middlewares, client-side validation, interceptors, and route guards. Data is demo and seeded, stored in the browser for the demo, and the API client is ready to swap to Supabase on Day 2. Day 1 does not claim a live backend.
+Day 1, this submission: README.md, ARCHITECTURE.md, visible /architecture page, complete responsive desktop and mobile UI, loading, empty, and error states, frontend API middlewares, client-side validation, interceptors, and route guards. Data is demo and seeded, stored in the browser for the demo, and the API client is ready to swap to Neon on Day 2. Day 1 does not claim a live backend.
 
-Day 2: connect Supabase Postgres, Auth, and Row-Level Security. Move batch, serial, dispense, recall, and audit log operations to server-side Postgres functions, enforce FEFO and serial uniqueness in the database with transactions and row locks, enforce pharmacist and auditor policies in RLS, forbid UPDATE and DELETE on the audit log, add server-side validation, and deploy live to Vercel. Then submit the Live Website URL and GitHub Repository URL on Google Classroom by 11:45 AM.
+Day 2: connect Neon Postgres, Neon Auth, and Row-Level Security. Move batch, serial, dispense, recall, and audit log operations to server-side Postgres functions, enforce FEFO and serial uniqueness in the database with transactions and row locks, enforce pharmacist and auditor policies in RLS, forbid UPDATE and DELETE on the audit log, add server-side validation, and deploy live to Vercel. Then submit the Live Website URL and GitHub Repository URL on Google Classroom by 11:45 AM.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Team Codivaro, IntraTech 3.0, Problem No. 6, DRAP 2026 Serialized Pharmacy Expiry and Anti-Counterfeit Dispensing Hub. Members: Abdur Rehman, Fa25-BSCS-201, rehmantechx, and M. Awais, Fa25-BSCS-227, imuha01-tech.
 
-This document describes the architecture as submitted on Day 1, and the backend that is planned for Day 2. Day 1 is frontend, demo data, and a clean API client layer. Day 2 connects the live Supabase backend. Nothing in this document claims a live backend on Day 1.
+This document describes the architecture as submitted on Day 1, and the backend that is planned for Day 2. Day 1 is frontend, demo data, and a clean API client layer. Day 2 connects the live Neon backend. Nothing in this document claims a live backend on Day 1.
 
 ## System overview
 
@@ -18,8 +18,8 @@ Browser (Next.js, React, Tailwind)
 Day 2, live path:
 Browser
   -> Next.js Route Handlers, app/api/*, server-side validation
-  -> Supabase Auth, JWT, role claim
-  -> Supabase Postgres, Row-Level Security, Postgres functions
+  -> Neon Auth, JWT, role claim
+  -> Neon Postgres, Row-Level Security, Postgres functions
   -> Tables: medicines, batches, serials, dispenses, recalls, audit_log
 ```
 
@@ -32,8 +32,8 @@ The pharmacist counter is the main flow. The auditor view is read-only except fo
 | Frontend framework | Next.js 16, App Router, TypeScript, React 19 | Server components, route handlers for Day 2 APIs, TypeScript for the GS1 and money rules | Free, open source |
 | Styling | Tailwind CSS 4 | Responsive desktop and mobile from one codebase | Free, open source |
 | Hosting | Vercel | Next.js native hosting, preview deployments, HTTPS | Free tier |
-| Database | Supabase Postgres | Postgres functions for atomic FEFO, unique constraints for serials, RLS for roles | Free tier |
-| Auth | Supabase Auth | Email login, JWT, role claim for pharmacist and auditor | Free tier |
+| Database | Neon Postgres | Postgres functions for atomic FEFO, unique constraints for serials, RLS for roles | Free tier |
+| Auth | Neon Auth | Email login, JWT, role claim for pharmacist and auditor | Free tier |
 | Barcode rendering | bwip-js | Maintained barcode library, DataMatrix rendering in the browser | Free, open source |
 | Source control | GitHub, public repository | Required by the competition, commit history is the proof of work | Free |
 
@@ -80,7 +80,7 @@ A batch is Exempt when its manufacture date is before 9 October 2026. Exempt bat
 | serial | text, unique | Randomised unique hexadecimal, 12 to 20 characters, AI (21) |
 | status | text | Available, Used, Quarantined |
 | dispensed_at | timestamptz, nullable | Set once, on successful dispense |
-| dispensed_by | uuid, nullable, references auth.users | Pharmacist who dispensed it |
+| dispensed_by | uuid, nullable, references users | Pharmacist who dispensed it |
 
 The unique constraint on `serial` is the duplicate block. A second dispense of the same serial fails at the database, not only in the interface.
 
@@ -92,7 +92,7 @@ The unique constraint on `serial` is the duplicate block. A second dispense of t
 | serial_id | uuid, references serials | |
 | batch_id | uuid, references batches | |
 | medicine_id | uuid, references medicines | |
-| pharmacist_id | uuid, references auth.users | |
+| pharmacist_id | uuid, references users | |
 | dispensed_at | timestamptz | Server time, never client time |
 | patient_ref | text, nullable | Counter reference only, no patient name in Day 1 demo |
 
@@ -103,7 +103,7 @@ The unique constraint on `serial` is the duplicate block. A second dispense of t
 | id | uuid, primary key | Server generated |
 | batch_id | uuid, references batches | |
 | reason | text | Auditor reason, required |
-| recalled_by | uuid, references auth.users | Auditor only |
+| recalled_by | uuid, references users | Auditor only |
 | recalled_at | timestamptz | Server time |
 | serials_quarantined | integer | Count of serials moved to Quarantined by this recall |
 
@@ -112,7 +112,7 @@ The unique constraint on `serial` is the duplicate block. A second dispense of t
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid, primary key | Server generated |
-| actor_id | uuid, references auth.users | Who acted, or demo role on Day 1 |
+| actor_id | uuid, references users | Who acted, or demo role on Day 1 |
 | actor_role | text | Pharmacist or Medical Auditor |
 | action | text | BATCH_REGISTERED, DISPENSED, BLOCKED_DUPLICATE, BLOCKED_EXPIRED, BLOCKED_RECALLED, RECALL_RUN, QUARANTINED |
 | serial | text, nullable | Serial involved, if any |
@@ -124,7 +124,7 @@ The audit log is append-only. Day 2 enforces this in the database: no UPDATE and
 
 ## API endpoints
 
-Day 1 endpoints are implemented by the frontend API client, `lib/api.ts`, against the demo store. Day 2 moves the same endpoints to Next.js Route Handlers backed by Supabase Postgres functions. The method, path, and purpose do not change between Day 1 and Day 2.
+Day 1 endpoints are implemented by the frontend API client, `lib/api.ts`, against the demo store. Day 2 moves the same endpoints to Next.js Route Handlers backed by Neon Postgres functions. The method, path, and purpose do not change between Day 1 and Day 2.
 
 | Method and path | Purpose | Auth | Server rules, Day 2 |
 | --- | --- | --- | --- |
@@ -170,12 +170,12 @@ The same transaction pattern applies to recall: quarantine every remaining seria
 
 - Secrets live only in `.env.local`, which is never committed. `.gitignore` covers `.env*` and explicitly allows only `.env.example`.
 - `.env.example` contains placeholder values only, no real keys.
-- The frontend uses only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is never sent to the browser, and is used only in server-side Route Handlers on Day 2.
+- The frontend uses no database keys at all. DATABASE_URL lives only in server-side Route Handlers on Day 2, and is never sent to the browser.
 
 ### Auth guards
 
 - Day 1: demo role selection on /login. The role is stored in browser state, and route guards in `lib/auth.ts` block pharmacist pages for an auditor and auditor pages for a pharmacist, with a clear blocked message and a link back.
-- Day 2: Supabase Auth with email login. The JWT carries a role claim, pharmacist or auditor. Route Handlers check the claim on every request. The frontend guard is kept as a second layer, never as the only layer.
+- Day 2: Neon Auth with email login. The JWT carries a role claim, pharmacist or auditor. Route Handlers check the claim on every request. The frontend guard is kept as a second layer, never as the only layer.
 
 ### Database access rules, Row-Level Security, Day 2
 
@@ -188,7 +188,7 @@ The same transaction pattern applies to recall: quarantine every remaining seria
 | recalls | No access | SELECT, INSERT |
 | audit_log | SELECT own actions | SELECT all, no UPDATE, no DELETE for any role |
 
-Policies are enforced in Postgres RLS, with `auth.uid()` checked inside every function. A Postgres function that uses `SECURITY DEFINER` must still check `auth.uid()` and the role claim inside the function, and `EXECUTE` must be revoked from `anon` and `public` where it is not needed. RLS protects tables, not functions, and a function without an internal auth check is a security hole.
+Policies are enforced in Postgres RLS, with the authenticated user id from the JWT role claim checked inside every function. A Postgres function that uses `SECURITY DEFINER` must still check the authenticated user id and the role claim inside the function, and `EXECUTE` must be revoked from `anon` and `public` where it is not needed. RLS protects tables, not functions, and a function without an internal auth check is a security hole.
 
 ### Input validation
 
@@ -218,12 +218,12 @@ Every data screen in the app has three states. Loading shows a skeleton and a lo
 ## Deployment
 
 - Day 1 staging: Vercel, free tier, from the public GitHub repository, `main` branch.
-- Day 2 live: same Vercel project, with Supabase environment variables set in the Vercel dashboard, never in the repository.
+- Day 2 live: same Vercel project, with the Neon DATABASE_URL set in the Vercel dashboard, never in the repository.
 - The repository is public, with README.md, ARCHITECTURE.md, setup instructions, demo test credentials, and `.env.example`.
 
 ## Day 2 checklist
 
-1. Create the Supabase project, run the table and RLS migrations, and seed the same demo medicines and batches.
+1. Create the Neon project, run the table and RLS migrations, and seed the same demo medicines and batches.
 2. Implement the Route Handlers in `app/api/*` for the endpoints listed above.
 3. Move dispense, FEFO, recall, and quarantine into Postgres functions with transactions and row locks.
 4. Replace `lib/store.ts` calls with `lib/api.ts` calls to the live handlers, keeping the page code unchanged in shape.

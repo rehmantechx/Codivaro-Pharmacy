@@ -46,7 +46,7 @@ export default function ArchitecturePage() {
         <p className="mt-3 max-w-3xl text-slate-600">
           Codivaro Pharmacy is a pharmacy-side dispensing hub for DRAP S.R.O. 963(I)/2026.
           Day 1 is frontend, demo data, and a clean API client. Day 2 connects the live
-          Supabase backend. This page shows the same architecture that is documented in
+          Neon backend. This page shows the same architecture that is documented in
           ARCHITECTURE.md in the repository.
         </p>
 
@@ -56,7 +56,7 @@ export default function ArchitecturePage() {
             <li><span className="font-semibold">1. Browser, Next.js:</span> pharmacist pastes a GS1 string at the counter.</li>
             <li><span className="font-semibold">2. GS1 parser, lib/gs1.ts:</span> reads (01) GTIN, (17) expiry, (10) batch, (21) serial, validates the GTIN check digit.</li>
             <li><span className="font-semibold">3. API client, lib/api.ts:</span> request interceptor adds the demo role, response interceptor maps success and failure to one result shape.</li>
-            <li><span className="font-semibold">4. Day 2 Route Handler:</span> validates the payload again and checks the role claim from Supabase Auth.</li>
+            <li><span className="font-semibold">4. Day 2 Route Handler:</span> validates the payload again and checks the role claim from Neon Auth.</li>
             <li><span className="font-semibold">5. Postgres function:</span> locks the serial row, checks recalled, duplicate, and expired, all in one transaction, then marks the serial Used and writes the audit log.</li>
             <li><span className="font-semibold">6. Counter:</span> shows DISPENSED, or BLOCKED with the exact reason.</li>
           </ol>
@@ -73,13 +73,13 @@ export default function ArchitecturePage() {
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="font-bold">Backend, Day 2</h2>
-            <p className="mt-2 text-sm text-slate-600">Supabase, Postgres, Auth, Row-Level Security. Free tier. No paid service anywhere.</p>
+            <p className="mt-2 text-sm text-slate-600">Neon Postgres, Neon Auth, Row-Level Security. Free tier. No paid service anywhere.</p>
           </div>
         </section>
 
         <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="text-xl font-bold">API endpoints</h2>
-          <p className="mt-1 text-sm text-slate-600">Day 1 endpoints run through the frontend API client against demo data. Day 2 moves the same endpoints to Next.js Route Handlers backed by Supabase.</p>
+          <p className="mt-1 text-sm text-slate-600">Day 1 endpoints run through the frontend API client against demo data. Day 2 moves the same endpoints to Next.js Route Handlers backed by Neon.</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
@@ -109,11 +109,11 @@ export default function ArchitecturePage() {
           <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
             <div>
               <h3 className="font-semibold">Environment isolation</h3>
-              <p className="mt-1 text-slate-600">Secrets live only in .env.local, never committed. .gitignore covers .env files and allows only .env.example, which holds placeholders. The service role key never reaches the browser.</p>
+              <p className="mt-1 text-slate-600">Secrets live only in .env.local, never committed. .gitignore covers .env files and allows only .env.example, which holds placeholders. DATABASE_URL never reaches the browser.</p>
             </div>
             <div>
               <h3 className="font-semibold">Auth guards</h3>
-              <p className="mt-1 text-slate-600">Day 1 demo roles with route guards. Day 2 Supabase Auth, JWT role claim checked on every Route Handler request. The frontend guard is a second layer, never the only layer.</p>
+              <p className="mt-1 text-slate-600">Day 1 demo roles with route guards. Day 2 Neon Auth, JWT role claim checked on every Route Handler request. The frontend guard is a second layer, never the only layer.</p>
             </div>
             <div>
               <h3 className="font-semibold">Row-Level Security, Day 2</h3>

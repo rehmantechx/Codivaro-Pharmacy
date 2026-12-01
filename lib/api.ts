@@ -27,7 +27,7 @@ function failure<T>(message: string): ApiResult<T> {
 
 // Frontend API client, Day 1. Request interceptor adds the demo role and a
 // request id. Response interceptor maps every call to one result shape.
-// Day 2: the same methods call Next.js Route Handlers backed by Supabase,
+// Day 2: the same methods call Next.js Route Handlers backed by Neon,
 // and the page code keeps the same shape.
 export const api = {
   async getState(): Promise<ApiResult<StoreState>> {

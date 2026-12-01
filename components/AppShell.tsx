@@ -18,24 +18,6 @@ function LogoMark() {
   );
 }
 
-function ThemeButton({ theme, onToggle }: { theme: "light" | "dark"; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      title={theme === "dark" ? "Light mode" : "Dark mode"}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] transition-colors hover:text-[var(--foreground)]"
-    >
-      {theme === "dark" ? (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
-      ) : (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
-      )}
-    </button>
-  );
-}
-
 const NAV = [
   { href: "/", label: "Overview", icon: "▦" },
   { href: "/pharmacist", label: "Counter", icon: "▤" },
@@ -85,17 +67,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:flex">
       {/* Left sidebar, desktop. MarginGuard standard: brand, nav, store at the bottom. */}
-      <aside className="hidden w-[256px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex items-center gap-3 px-1">
-          <ThemeButton theme={theme} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
-          <Link href="/" title="Codivaro Pharmacy" className="flex min-w-0 items-center gap-3">
-            <LogoMark />
-            <span className="min-w-0 leading-tight">
-              <span className="block whitespace-nowrap text-[15px] font-bold tracking-tight">Codivaro Pharmacy</span>
-              <span className="block whitespace-nowrap text-[11px] text-[var(--muted)]">Dispensing Workbench</span>
-            </span>
-          </Link>
-        </div>
+      <aside className="hidden w-[228px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--background)] px-4 py-5 lg:flex lg:sticky lg:top-0 lg:h-screen">
+        <Link href="/" className="flex items-center gap-3 px-1">
+          <LogoMark />
+          <span className="leading-tight">
+            <span className="block whitespace-nowrap text-[16px] font-bold tracking-tight">Codivaro Pharmacy</span>
+            <span className="block text-[11px] text-[var(--muted)]">Dispensing Workbench</span>
+          </span>
+        </Link>
         <nav className="mt-6 space-y-1 text-sm font-medium">
           {NAV.map((item) => {
             const active = pathname === item.href;
@@ -116,6 +95,24 @@ export default function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto space-y-4 border-t border-[var(--line)] pt-4">
+          <div className="flex rounded-lg border border-[var(--line)] bg-[var(--card)] p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setTheme("light")}
+              aria-pressed={theme === "light"}
+              className={theme === "light" ? "flex-1 rounded-md bg-[var(--lime)] px-2 py-1.5 text-[var(--on-lime)] transition-colors" : "flex-1 rounded-md px-2 py-1.5 text-[var(--muted)] transition-colors"}
+            >
+              Light
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme("dark")}
+              aria-pressed={theme === "dark"}
+              className={theme === "dark" ? "flex-1 rounded-md bg-[var(--lime)] px-2 py-1.5 text-[var(--on-lime)] transition-colors" : "flex-1 rounded-md px-2 py-1.5 text-[var(--muted)] transition-colors"}
+            >
+              Dark
+            </button>
+          </div>
           <div>
             <p className="text-[13px] font-semibold leading-snug">Al-Shifa Medical Store</p>
             <p className="mt-0.5 text-xs text-[var(--muted)]">Lahore, Demo data</p>
@@ -124,7 +121,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <p className="flex items-center gap-2 font-medium text-[var(--ink-soft)]">
               <span
                 aria-hidden="true"
-                className={`h-2 w-2 shrink-0 animate-pulse rounded-full ${livePostgres ? "bg-[#1e7d3a]" : "bg-[#c98a1b]"}`}
+                className={`h-2 w-2 shrink-0 rounded-full ${livePostgres ? "bg-[#1e7d3a]" : "bg-[#c98a1b]"}`}
               />
               {livePostgres ? "Live Postgres" : "Demo Mode"}
             </p>
@@ -195,7 +192,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
           ) : (
             <Link href="/login" className="rounded-full bg-[var(--lime)] text-[var(--on-lime)] px-3 py-1 font-semibold">Sign in</Link>
           )}
-          <ThemeButton theme={theme} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="shrink-0 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold"
+          >
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
         </nav>
       </header>
 
